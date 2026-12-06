@@ -1,0 +1,526 @@
+enum estado_ACTIVO_INACTIVO_t {
+	ACTIVO
+	INACTIVO
+}
+
+enum publico_objetivo_MASCULINO_FEMENINO_UNISEX_t {
+	MASCULINO
+	FEMENINO
+	UNISEX
+}
+
+enum estado_ACTIVA_INACTIVA_t {
+	ACTIVA
+	INACTIVA
+}
+
+enum pais_BOLIVIA_PERU_OTRO_t {
+	BOLIVIA
+	PERU
+	OTRO
+}
+
+enum procedencia_BOLIVIA_PERU_t {
+	BOLIVIA
+	PERU
+}
+
+enum tipo_TIENDA_ALMACEN_OTRO_t {
+	TIENDA
+	ALMACEN
+	OTRO
+}
+
+enum estado_PENDIENTE_CONFIRMADA_CANCELADA_VENCIDA_CONVERTIDA_VENTA_t {
+	PENDIENTE
+	CONFIRMADA
+	CANCELADA
+	VENCIDA
+	CONVERTIDA_VENTA
+}
+
+enum estado_PENDIENTE_PAGADA_ANULADA_ENVIADA_ENTREGADA_t {
+	PENDIENTE
+	PAGADA
+	ANULADA
+	ENVIADA
+	ENTREGADA
+}
+
+enum metodo_EFECTIVO_QR_TRANSFERENCIA_TARJETA_OTRO_t {
+	EFECTIVO
+	QR
+	TRANSFERENCIA
+	TARJETA
+	OTRO
+}
+
+enum estado_PENDIENTE_CONFIRMADO_RECHAZADO_REEMBOLSADO_t {
+	PENDIENTE
+	CONFIRMADO
+	RECHAZADO
+	REEMBOLSADO
+}
+
+enum tipo_ENTRADA_SALIDA_AJUSTE_t {
+	ENTRADA
+	SALIDA
+	AJUSTE
+}
+
+enum estado_PENDIENTE_RECIBIDA_CANCELADA_t {
+	PENDIENTE
+	RECIBIDA
+	CANCELADA
+}
+
+enum estado_PENDIENTE_PREPARANDO_EN_TRANSITO_ENTREGADO_DEVUELTO_t {
+	PENDIENTE
+	PREPARANDO
+	EN_TRANSITO
+	ENTREGADO
+	DEVUELTO
+}
+
+enum tipo_descuento_PORCENTAJE_MONTO_FIJO_t {
+	PORCENTAJE
+	MONTO_FIJO
+}
+
+enum estado_PUBLICADA_OCULTA_t {
+	PUBLICADA
+	OCULTA
+}
+
+enum tipo_operacion_VENTA_COMPRA_t {
+	VENTA
+	COMPRA
+}
+
+enum referencia_tipo_MANUAL_VENTA_COMPRA_t {
+	MANUAL
+	VENTA
+	COMPRA
+}
+
+Table rol [headercolor: #175e7a] {
+	id_rol integer [ pk, increment ]
+	nombre varchar(50) [ not null, unique ]
+	descripcion varchar(255)
+}
+
+Table usuario [headercolor: #175e7a] {
+	id_usuario integer [ pk, increment ]
+	id_rol integer [ not null ]
+	nombres varchar(100) [ not null ]
+	apellidos varchar(100) [ not null ]
+	correo varchar(150) [ not null, unique ]
+	password_hash varchar(255) [ not null ]
+	telefono varchar(30)
+	estado estado_ACTIVO_INACTIVO_t [ not null, default: 'ACTIVO' ]
+	fecha_registro datetime [ not null, default: CURRENT_TIMESTAMP ]
+}
+
+Table cliente [headercolor: #175e7a] {
+	id_cliente integer [ pk, increment ]
+	id_usuario integer [ not null, unique ]
+	documento_identidad varchar(30) [ unique ]
+	fecha_nacimiento date
+	observaciones varchar(500)
+}
+
+Table direccion_cliente [headercolor: #175e7a] {
+	id_direccion integer [ pk, increment ]
+	id_cliente integer [ not null ]
+	alias varchar(50)
+	departamento varchar(80) [ not null ]
+	ciudad varchar(80) [ not null ]
+	zona varchar(100)
+	direccion varchar(255) [ not null ]
+	referencia varchar(255)
+	es_principal tinyint [ not null, default: 0 ]
+}
+
+Table categoria [headercolor: #175e7a] {
+	id_categoria integer [ pk, increment ]
+	nombre varchar(80) [ not null ]
+	publico_objetivo publico_objetivo_MASCULINO_FEMENINO_UNISEX_t [ not null ]
+	descripcion varchar(255)
+	estado estado_ACTIVA_INACTIVA_t [ not null, default: 'ACTIVA' ]
+
+	indexes {
+		(nombre, publico_objetivo) [ name: 'uq_categoria_nombre_publico', unique ]
+	}
+}
+
+Table marca [headercolor: #175e7a] {
+	id_marca integer [ pk, increment ]
+	nombre varchar(100) [ not null, unique ]
+	descripcion varchar(255)
+	estado estado_ACTIVA_INACTIVA_t [ not null, default: 'ACTIVA' ]
+}
+
+Table proveedor [headercolor: #175e7a] {
+	id_proveedor integer [ pk, increment ]
+	nombre varchar(150) [ not null ]
+	tipo_documento varchar(30)
+	numero_documento varchar(40)
+	telefono varchar(30)
+	correo varchar(150)
+	pais pais_BOLIVIA_PERU_OTRO_t [ not null, default: 'BOLIVIA' ]
+	direccion varchar(255)
+	estado estado_ACTIVO_INACTIVO_t [ not null, default: 'ACTIVO' ]
+}
+
+Table producto [headercolor: #175e7a] {
+	id_producto integer [ pk, increment ]
+	id_categoria integer [ not null ]
+	id_marca integer [ not null ]
+	nombre varchar(150) [ not null ]
+	descripcion text
+	publico_objetivo publico_objetivo_MASCULINO_FEMENINO_UNISEX_t [ not null ]
+	estado estado_ACTIVO_INACTIVO_t [ not null, default: 'ACTIVO' ]
+	fecha_creacion datetime [ not null, default: CURRENT_TIMESTAMP ]
+}
+
+Table variante_producto [headercolor: #175e7a] {
+	id_variante integer [ pk, increment ]
+	id_producto integer [ not null ]
+	sku varchar(80) [ not null, unique ]
+	talla varchar(30) [ not null ]
+	color varchar(50) [ not null ]
+	procedencia procedencia_BOLIVIA_PERU_t [ not null ]
+	precio decimal(10,2) [ not null ]
+	costo decimal(10,2) [ not null ]
+	estado estado_ACTIVA_INACTIVA_t [ not null, default: 'ACTIVA' ]
+}
+
+Table imagen_producto [headercolor: #175e7a] {
+	id_imagen integer [ pk, increment ]
+	id_producto integer [ not null ]
+	url_imagen varchar(500) [ not null ]
+	texto_alternativo varchar(150)
+	es_principal tinyint [ not null, default: 0 ]
+}
+
+Table ubicacion [headercolor: #175e7a] {
+	id_ubicacion integer [ pk, increment ]
+	nombre varchar(100) [ not null ]
+	tipo tipo_TIENDA_ALMACEN_OTRO_t [ not null, default: 'TIENDA' ]
+	direccion varchar(255)
+	ciudad varchar(80)
+	departamento varchar(80)
+	estado estado_ACTIVA_INACTIVA_t [ not null, default: 'ACTIVA' ]
+}
+
+Table inventario [headercolor: #175e7a] {
+	id_inventario integer [ pk, increment ]
+	id_variante integer [ not null ]
+	id_ubicacion integer [ not null ]
+	stock integer [ not null, default: 0 ]
+	stock_minimo integer [ not null, default: 0 ]
+	fecha_actualizacion datetime [ not null, default: CURRENT_TIMESTAMP ]
+
+	indexes {
+		(id_variante, id_ubicacion) [ name: 'uq_inventario_variante_ubicacion', unique ]
+	}
+}
+
+Table reserva [headercolor: #175e7a] {
+	id_reserva integer [ pk, increment ]
+	id_cliente integer [ not null ]
+	fecha_reserva datetime [ not null, default: CURRENT_TIMESTAMP ]
+	fecha_vencimiento datetime [ not null ]
+	estado estado_PENDIENTE_CONFIRMADA_CANCELADA_VENCIDA_CONVERTIDA_VENTA_t [ not null, default: 'PENDIENTE' ]
+	observaciones varchar(500)
+}
+
+Table detalle_reserva [headercolor: #175e7a] {
+	id_detalle_reserva integer [ pk, increment ]
+	id_reserva integer [ not null ]
+	id_variante integer [ not null ]
+	cantidad integer [ not null ]
+	precio_unitario decimal(10,2) [ not null ]
+}
+
+Table venta [headercolor: #175e7a] {
+	id_venta integer [ pk, increment ]
+	id_cliente integer [ not null ]
+	id_usuario integer [ not null ]
+	fecha_venta datetime [ not null, default: CURRENT_TIMESTAMP ]
+	subtotal decimal(10,2) [ not null, default: 0 ]
+	descuento decimal(10,2) [ not null, default: 0 ]
+	total decimal(10,2) [ not null, default: 0 ]
+	estado estado_PENDIENTE_PAGADA_ANULADA_ENVIADA_ENTREGADA_t [ not null, default: 'PENDIENTE' ]
+}
+
+Table detalle_venta [headercolor: #175e7a] {
+	id_detalle_venta integer [ pk, increment ]
+	id_venta integer [ not null ]
+	id_variante integer [ not null ]
+	cantidad integer [ not null ]
+	precio_unitario decimal(10,2) [ not null ]
+	descuento decimal(10,2) [ not null, default: 0 ]
+}
+
+Table pago [headercolor: #175e7a] {
+	id_pago integer [ pk, increment ]
+	id_venta integer [ not null ]
+	fecha_pago datetime [ not null, default: CURRENT_TIMESTAMP ]
+	monto decimal(10,2) [ not null ]
+	metodo metodo_EFECTIVO_QR_TRANSFERENCIA_TARJETA_OTRO_t [ not null ]
+	referencia varchar(100)
+	estado estado_PENDIENTE_CONFIRMADO_RECHAZADO_REEMBOLSADO_t [ not null, default: 'PENDIENTE' ]
+}
+
+Table movimiento_inventario [headercolor: #175e7a] {
+	id_movimiento integer [ pk, increment ]
+	id_variante integer [ not null ]
+	id_ubicacion integer [ not null ]
+	id_usuario integer [ not null ]
+	tipo tipo_ENTRADA_SALIDA_AJUSTE_t [ not null ]
+	cantidad integer [ not null ]
+	motivo varchar(255)
+	fecha_movimiento datetime [ not null, default: CURRENT_TIMESTAMP ]
+}
+
+Table compra [headercolor: #175e7a] {
+	id_compra integer [ pk, increment ]
+	id_proveedor integer [ not null ]
+	id_usuario integer [ not null ]
+	fecha_compra datetime [ not null, default: CURRENT_TIMESTAMP ]
+	numero_comprobante varchar(80)
+	total decimal(10,2) [ not null, default: 0 ]
+	estado estado_PENDIENTE_RECIBIDA_CANCELADA_t [ not null, default: 'PENDIENTE' ]
+}
+
+Table detalle_compra [headercolor: #175e7a] {
+	id_detalle_compra integer [ pk, increment ]
+	id_compra integer [ not null ]
+	id_variante integer [ not null ]
+	cantidad integer [ not null ]
+	costo_unitario decimal(10,2) [ not null ]
+}
+
+Table envio [headercolor: #175e7a] {
+	id_envio integer [ pk, increment ]
+	id_venta integer [ not null, unique ]
+	id_direccion integer [ not null ]
+	empresa_transporte varchar(100)
+	codigo_seguimiento varchar(100)
+	fecha_envio datetime [ not null ]
+	fecha_entrega datetime [ not null ]
+	costo_envio decimal(10,2) [ not null, default: 0 ]
+	estado estado_PENDIENTE_PREPARANDO_EN_TRANSITO_ENTREGADO_DEVUELTO_t [ not null, default: 'PENDIENTE' ]
+}
+
+Table cupon [headercolor: #175e7a] {
+	id_cupon integer [ pk, increment ]
+	codigo varchar(50) [ not null, unique ]
+	descripcion varchar(255)
+	tipo_descuento tipo_descuento_PORCENTAJE_MONTO_FIJO_t [ not null ]
+	valor decimal(10,2) [ not null ]
+	fecha_inicio datetime [ not null ]
+	fecha_fin datetime [ not null ]
+	usos_maximos integer [ not null ]
+	estado estado_ACTIVO_INACTIVO_t [ not null, default: 'ACTIVO' ]
+}
+
+Table venta_cupon [headercolor: #175e7a] {
+	id_venta_cupon integer [ pk, increment ]
+	id_venta integer [ not null ]
+	id_cupon integer [ not null ]
+	descuento_aplicado decimal(10,2) [ not null ]
+
+	indexes {
+		(id_venta, id_cupon) [ name: 'uq_venta_cupon', unique ]
+	}
+}
+
+Table favorito [headercolor: #175e7a] {
+	id_favorito integer [ pk, increment ]
+	id_cliente integer [ not null ]
+	id_producto integer [ not null ]
+	fecha_agregado datetime [ not null, default: CURRENT_TIMESTAMP ]
+
+	indexes {
+		(id_cliente, id_producto) [ name: 'uq_favorito_cliente_producto', unique ]
+	}
+}
+
+Table resena [headercolor: #175e7a] {
+	id_resena integer [ pk, increment ]
+	id_cliente integer [ not null ]
+	id_producto integer [ not null ]
+	calificacion tinyint [ not null ]
+	comentario varchar(1000)
+	fecha_resena datetime [ not null, default: CURRENT_TIMESTAMP ]
+	estado estado_PUBLICADA_OCULTA_t [ not null, default: 'PUBLICADA' ]
+}
+
+Table control_operacion_inventario [headercolor: #175e7a] {
+	id_control bigint [ pk, increment ]
+	tipo_operacion tipo_operacion_VENTA_COMPRA_t [ not null ]
+	id_referencia integer [ not null ]
+	id_ubicacion integer [ not null ]
+	id_usuario integer [ not null ]
+	fecha_procesamiento datetime [ not null, default: CURRENT_TIMESTAMP ]
+
+	indexes {
+		(tipo_operacion, id_referencia) [ name: 'uq_control_operacion', unique ]
+	}
+}
+
+Table kardex_inventario [headercolor: #175e7a] {
+	id_kardex bigint [ pk, increment ]
+	id_movimiento integer [ not null ]
+	stock_anterior integer [ not null ]
+	stock_posterior integer [ not null ]
+	referencia_tipo referencia_tipo_MANUAL_VENTA_COMPRA_t [ not null, default: 'MANUAL' ]
+	referencia_id integer [ not null ]
+	fecha_registro datetime [ not null, default: CURRENT_TIMESTAMP ]
+
+	indexes {
+		(id_movimiento) [ name: 'uq_kardex_movimiento', unique ]
+	}
+}
+
+Ref fk_usuario_id_rol_rol {
+	usuario.id_rol > rol.id_rol [ delete: no action, update: no action ]
+}
+
+Ref fk_cliente_id_usuario_usuario {
+	cliente.id_usuario - usuario.id_usuario [ delete: no action, update: no action ]
+}
+
+Ref fk_direccion_cliente_id_cliente_cliente {
+	direccion_cliente.id_cliente > cliente.id_cliente [ delete: no action, update: no action ]
+}
+
+Ref fk_producto_id_categoria_categoria {
+	producto.id_categoria > categoria.id_categoria [ delete: no action, update: no action ]
+}
+
+Ref fk_producto_id_marca_marca {
+	producto.id_marca > marca.id_marca [ delete: no action, update: no action ]
+}
+
+Ref fk_variante_producto_id_producto_producto {
+	variante_producto.id_producto > producto.id_producto [ delete: no action, update: no action ]
+}
+
+Ref fk_imagen_producto_id_producto_producto {
+	imagen_producto.id_producto > producto.id_producto [ delete: no action, update: no action ]
+}
+
+Ref fk_inventario_id_variante_variante_producto {
+	inventario.id_variante > variante_producto.id_variante [ delete: no action, update: no action ]
+}
+
+Ref fk_inventario_id_ubicacion_ubicacion {
+	inventario.id_ubicacion > ubicacion.id_ubicacion [ delete: no action, update: no action ]
+}
+
+Ref fk_reserva_id_cliente_cliente {
+	reserva.id_cliente > cliente.id_cliente [ delete: no action, update: no action ]
+}
+
+Ref fk_detalle_reserva_id_reserva_reserva {
+	detalle_reserva.id_reserva > reserva.id_reserva [ delete: no action, update: no action ]
+}
+
+Ref fk_detalle_reserva_id_variante_variante_producto {
+	detalle_reserva.id_variante > variante_producto.id_variante [ delete: no action, update: no action ]
+}
+
+Ref fk_venta_id_cliente_cliente {
+	venta.id_cliente > cliente.id_cliente [ delete: no action, update: no action ]
+}
+
+Ref fk_venta_id_usuario_usuario {
+	venta.id_usuario > usuario.id_usuario [ delete: no action, update: no action ]
+}
+
+Ref fk_detalle_venta_id_venta_venta {
+	detalle_venta.id_venta > venta.id_venta [ delete: no action, update: no action ]
+}
+
+Ref fk_detalle_venta_id_variante_variante_producto {
+	detalle_venta.id_variante > variante_producto.id_variante [ delete: no action, update: no action ]
+}
+
+Ref fk_pago_id_venta_venta {
+	pago.id_venta > venta.id_venta [ delete: no action, update: no action ]
+}
+
+Ref fk_movimiento_inventario_id_variante_variante_producto {
+	movimiento_inventario.id_variante > variante_producto.id_variante [ delete: no action, update: no action ]
+}
+
+Ref fk_movimiento_inventario_id_ubicacion_ubicacion {
+	movimiento_inventario.id_ubicacion > ubicacion.id_ubicacion [ delete: no action, update: no action ]
+}
+
+Ref fk_movimiento_inventario_id_usuario_usuario {
+	movimiento_inventario.id_usuario > usuario.id_usuario [ delete: no action, update: no action ]
+}
+
+Ref fk_compra_id_proveedor_proveedor {
+	compra.id_proveedor > proveedor.id_proveedor [ delete: no action, update: no action ]
+}
+
+Ref fk_compra_id_usuario_usuario {
+	compra.id_usuario > usuario.id_usuario [ delete: no action, update: no action ]
+}
+
+Ref fk_detalle_compra_id_compra_compra {
+	detalle_compra.id_compra > compra.id_compra [ delete: no action, update: no action ]
+}
+
+Ref fk_detalle_compra_id_variante_variante_producto {
+	detalle_compra.id_variante > variante_producto.id_variante [ delete: no action, update: no action ]
+}
+
+Ref fk_envio_id_venta_venta {
+	envio.id_venta - venta.id_venta [ delete: no action, update: no action ]
+}
+
+Ref fk_envio_id_direccion_direccion_cliente {
+	envio.id_direccion > direccion_cliente.id_direccion [ delete: no action, update: no action ]
+}
+
+Ref fk_venta_cupon_id_venta_venta {
+	venta_cupon.id_venta > venta.id_venta [ delete: no action, update: no action ]
+}
+
+Ref fk_venta_cupon_id_cupon_cupon {
+	venta_cupon.id_cupon > cupon.id_cupon [ delete: no action, update: no action ]
+}
+
+Ref fk_favorito_id_cliente_cliente {
+	favorito.id_cliente > cliente.id_cliente [ delete: no action, update: no action ]
+}
+
+Ref fk_favorito_id_producto_producto {
+	favorito.id_producto > producto.id_producto [ delete: no action, update: no action ]
+}
+
+Ref fk_resena_id_cliente_cliente {
+	resena.id_cliente > cliente.id_cliente [ delete: no action, update: no action ]
+}
+
+Ref fk_resena_id_producto_producto {
+	resena.id_producto > producto.id_producto [ delete: no action, update: no action ]
+}
+
+Ref fk_control_operacion_inventario_id_ubicacion_ubicacion {
+	control_operacion_inventario.id_ubicacion > ubicacion.id_ubicacion [ delete: no action, update: no action ]
+}
+
+Ref fk_control_operacion_inventario_id_usuario_usuario {
+	control_operacion_inventario.id_usuario > usuario.id_usuario [ delete: no action, update: no action ]
+}
+
+Ref fk_kardex_inventario_id_movimiento_movimiento_inventario {
+	kardex_inventario.id_movimiento > movimiento_inventario.id_movimiento [ delete: no action, update: no action ]
+}
