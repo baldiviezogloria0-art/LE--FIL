@@ -60,7 +60,7 @@ Estas tablas permiten gestionar:
 - Compras a proveedores.
 - Favoritos y reseñas de clientes.
 
-Consulta el detalle completo y diccionario de datos en [docs/modelo_base_datos.md](docs/modelo_base_datos.md).
+Consulta el informe técnico completo en [docs/informe_base_datos.md](docs/informe_base_datos.md), el diccionario de datos en [docs/modelo_base_datos.md](docs/modelo_base_datos.md) y el diagrama oficial en [database/diagramas/diagrama-db.dbml](database/diagramas/diagrama-db.dbml).
 
 En futuras etapas se podrán incorporar tablas específicas para gestionar órdenes de confección, medidas de clientes y materiales de costura.
 
