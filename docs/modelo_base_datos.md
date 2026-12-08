@@ -2,7 +2,7 @@
 
 ## 1. Contexto y Auditoría del Modelo Original
 
-El diseño inicial exportado desde DrawDB ([diagrama LE--FIL_2026-12-06T03_34_37.345Z.sql](../database/diagramas/diagrama%20LE--FIL_2026-12-06T03_34_37.345Z.sql)) contaba con **27 tablas** en sintaxis **MySQL/MariaDB** (`AUTO_INCREMENT`, `DATETIME`, `TINYINT`, comillas invertidas y `ENUM` inline).
+El diseño inicial exportado desde DrawDB contaba con **27 tablas** en sintaxis **MySQL/MariaDB** (`AUTO_INCREMENT`, `DATETIME`, `TINYINT`, comillas invertidas y `ENUM` inline). El diagrama actualizado en 3FN para DrawDB se encuentra en [diagrama-db.dbml](../database/diagramas/diagrama-db.dbml).
 
 ### Evaluación de Formas Normales sobre las 27 tablas originales
 
