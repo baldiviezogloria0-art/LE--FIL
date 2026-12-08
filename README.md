@@ -12,10 +12,10 @@ LE-FIL es una plataforma web desarrollada para un negocio de costura y confecci�
 
 ## Tecnologías
 
-- **Frontend:** Vue.js.
-- **Backend:** ASP.NET Core y C#.
-- **Base de datos:** SQL Server.
-- **Diseño de base de datos:** DrawDB.
+- **Frontend:** React (SPA).
+- **Backend:** ASP.NET Core y C# (API REST).
+- **Base de datos:** PostgreSQL.
+- **Diseño de base de datos:** DrawDB / DBML.
 - **Control de versiones:** Git y GitHub.
 
 ## Estructura del proyecto
@@ -24,23 +24,23 @@ LE-FIL es una plataforma web desarrollada para un negocio de costura y confecci�
 LE--FIL/
 │
 ├── frontend/
-│   └── Aplicación web con Vue.js
+│   └── Aplicación web con React
 │
 ├── backend/
 │   └── API y lógica del sistema con ASP.NET Core
 │
 ├── database/
 │   ├── diagramas/
-│   │   └── Diagramas de la base de datos
+│   │   └── Diagramas y archivos DBML de la base de datos
 │   │
 │   ├── scripts/
-│   │   └── Scripts SQL Server
+│   │   └── Scripts DDL e índices para PostgreSQL
 │   │
 │   └── datos_iniciales/
-│       └── Datos de prueba e iniciales
+│       └── Datos iniciales y de prueba (separados del esquema)
 │
 ├── docs/
-│   └── Documentación del proyecto
+│   └── Documentación técnica y diccionario de datos
 │
 ├── .gitignore
 └── README.md
@@ -48,21 +48,19 @@ LE--FIL/
 
 ## Base de datos
 
-El proyecto utiliza un modelo de base de datos de **27 tablas**, diseñado en DrawDB y adaptado para SQL Server.
+El proyecto utiliza un modelo relacional normalizado en **3ra Forma Normal (3FN pura)** para **PostgreSQL**, compuesto por **33 tablas** y **2 vistas SQL** de totales (`vw_venta_totales` y `vw_compra_totales`).
 
 Estas tablas permiten gestionar:
 
-- Usuarios y roles.
-- Clientes y direcciones.
-- Categorías, marcas y proveedores.
-- Productos y variantes.
-- Inventario y ubicaciones.
-- Reservas y detalles de reservas.
-- Ventas, pagos y cupones.
-- Compras y proveedores.
-- Envíos.
-- Favoritos y reseñas.
-- Movimientos y control del inventario.
+- Usuarios, roles, permisos granulares (`rol_permiso`) y clientes.
+- Departamentos, ciudades, direcciones de entrega y ubicaciones de stock.
+- Categorías, marcas, tallas, colores, proveedores, productos, variantes e imágenes.
+- Inventario por ubicación, movimientos, control de operaciones y kardex.
+- Reservas, ventas, pagos, cupones y envíos.
+- Compras a proveedores.
+- Favoritos y reseñas de clientes.
+
+Consulta el detalle completo y diccionario de datos en [docs/modelo_base_datos.md](docs/modelo_base_datos.md).
 
 En futuras etapas se podrán incorporar tablas específicas para gestionar órdenes de confección, medidas de clientes y materiales de costura.
 
@@ -70,4 +68,4 @@ En futuras etapas se podrán incorporar tablas específicas para gestionar órde
 
 **En desarrollo.**
 
-Actualmente se trabaja en la organización del repositorio, el diseño de la base de datos y la preparación de los scripts SQL Server.
+Actualmente se trabaja en la documentación, normalización a 3FN y migración completa de la base de datos a PostgreSQL.
