@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 170" role="img" aria-labelledby="title desc">
+  <title id="title">LE-FIL</title>
+  <desc id="desc">Monograma de patronaje L y F con una puntada de color latón, junto al nombre LE-FIL.</desc>
+  <g fill="none" stroke="#17191a" stroke-linecap="square" stroke-linejoin="miter" stroke-width="5">
+    <path d="M36 30v105h48"/>
+    <path d="M104 135V30h58v35h-58m0 0h40"/>
+  </g>
+  <path d="M49 108c20-21 34-25 50-10 12 12 25 15 40 2 12-11 21-27 39-28" fill="none" stroke="#d9af68" stroke-linecap="round" stroke-width="5" stroke-dasharray="5 8"/>
+  <circle cx="179" cy="72" r="4" fill="#d9af68"/>
+  <text x="218" y="112" fill="#17191a" font-family="Sora, Manrope, Arial, sans-serif" font-size="82" font-weight="700" letter-spacing="2">LE-FIL</text>
+</svg>
