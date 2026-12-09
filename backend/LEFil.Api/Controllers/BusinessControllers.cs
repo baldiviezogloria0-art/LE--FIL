@@ -1,6 +1,7 @@
 using LEFil.Api.Data;
 using LEFil.Api.Dtos;
 using LEFil.Api.Models;
+using LEFil.Api.Servicios;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -10,13 +11,14 @@ namespace LEFil.Api.Controllers;
 
 [ApiController]
 [Route("api/ventas")]
-[Authorize(Roles = "VENDEDOR,ADMINISTRADOR")]
+[Authorize]
 public class VentasController : ControllerBase
 {
     private readonly LeFilDbContext _db;
     public VentasController(LeFilDbContext db) => _db = db;
 
     [HttpPost]
+    [RequierePermiso("ventas.crear")]
     public async Task<IActionResult> Create(CrearVentaRequest request, CancellationToken cancellationToken)
     {
         if (!long.TryParse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out var userId)) return Unauthorized();
@@ -86,19 +88,21 @@ public class VentasController : ControllerBase
     }
 
     [HttpGet]
+    [RequierePermiso("ventas.ver")]
     public async Task<IActionResult> GetAll(CancellationToken cancellationToken) =>
         Ok(await _db.Ventas.AsNoTracking().OrderByDescending(x => x.FechaVenta).Take(200).ToListAsync(cancellationToken));
 }
 
 [ApiController]
 [Route("api/compras")]
-[Authorize(Roles = "VENDEDOR,ADMINISTRADOR")]
+[Authorize]
 public class ComprasController : ControllerBase
 {
     private readonly LeFilDbContext _db;
     public ComprasController(LeFilDbContext db) => _db = db;
 
     [HttpPost]
+    [RequierePermiso("compras.crear")]
     public async Task<IActionResult> Create(CrearCompraRequest request, CancellationToken cancellationToken)
     {
         if (!long.TryParse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out var userId)) return Unauthorized();
@@ -145,8 +149,7 @@ public class ComprasController : ControllerBase
     }
 
     [HttpGet]
+    [RequierePermiso("compras.recibir")]
     public async Task<IActionResult> GetAll(CancellationToken cancellationToken) =>
         Ok(await _db.Compras.AsNoTracking().OrderByDescending(x => x.FechaCompra).Take(200).ToListAsync(cancellationToken));
 }
-
-

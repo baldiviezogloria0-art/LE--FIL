@@ -1,13 +1,11 @@
-using System.IdentityModel.Tokens.Jwt;
-using System.Security.Claims;
-using System.Text;
 using LEFil.Api.Data;
 using LEFil.Api.Dtos;
 using LEFil.Api.Models;
+using LEFil.Api.Servicios;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.IdentityModel.Tokens;
 
 namespace LEFil.Api.Controllers;
 
@@ -17,76 +15,151 @@ public class AuthController : ControllerBase
 {
     private readonly LeFilDbContext _db;
     private readonly IPasswordHasher<Usuario> _passwordHasher;
-    private readonly IConfiguration _config;
+    private readonly SeguridadService _seguridadService;
 
-    public AuthController(LeFilDbContext db, IPasswordHasher<Usuario> passwordHasher, IConfiguration config)
+    public AuthController(LeFilDbContext db, IPasswordHasher<Usuario> passwordHasher, SeguridadService seguridadService)
     {
         _db = db;
         _passwordHasher = passwordHasher;
-        _config = config;
+        _seguridadService = seguridadService;
     }
 
     [HttpPost("registro")]
     public async Task<IActionResult> Register(RegistroRequest request, CancellationToken cancellationToken)
     {
-        var email = request.Correo.Trim().ToLowerInvariant();
-        if (await _db.Usuarios.AnyAsync(x => x.Correo == email, cancellationToken))
-            return Conflict(new { mensaje = "Ya existe una cuenta con ese correo." });
+        var correo = request.Correo.Trim().ToLowerInvariant();
+        var contrasena = request.Contrasena ?? string.Empty;
 
-        var role = await _db.Roles.SingleOrDefaultAsync(x => x.Nombre == "CLIENTE", cancellationToken);
-        if (role is null) return Problem("Falta agregar el rol CLIENTE con el script de datos iniciales.", statusCode: 500);
+        var mensajeContrasena = ValidarContrasena(contrasena);
+        if (mensajeContrasena != null)
+        {
+            return BadRequest(new { mensaje = mensajeContrasena });
+        }
+
+        var correoExiste = await _db.Usuarios.AnyAsync(x => x.Correo == correo, cancellationToken);
+        if (correoExiste)
+        {
+            return Conflict(new { mensaje = "Ya existe una cuenta con ese correo." });
+        }
+
+        var rolCliente = await _db.Roles.SingleOrDefaultAsync(x => x.Nombre == "CLIENTE", cancellationToken);
+        if (rolCliente == null)
+        {
+            return Problem("Falta agregar el rol CLIENTE con el script de datos iniciales.", statusCode: 500);
+        }
 
         await using var transaction = await _db.Database.BeginTransactionAsync(cancellationToken);
-        var user = new Usuario
+
+        var usuario = new Usuario
         {
-            IdRol = role.IdRol,
+            IdRol = rolCliente.IdRol,
             Nombres = request.Nombres.Trim(),
             Apellidos = request.Apellidos.Trim(),
-            Correo = email,
-            Telefono = request.Telefono?.Trim(),
+            Correo = correo,
+            Telefono = string.IsNullOrWhiteSpace(request.Telefono) ? null : request.Telefono.Trim(),
             Estado = EstadoRegistro.ACTIVO,
             FechaRegistro = DateTime.UtcNow
         };
-        user.PasswordHash = _passwordHasher.HashPassword(user, request.Contrasena);
-        _db.Usuarios.Add(user);
+
+        usuario.PasswordHash = _passwordHasher.HashPassword(usuario, contrasena);
+        _db.Usuarios.Add(usuario);
         await _db.SaveChangesAsync(cancellationToken);
-        _db.Clientes.Add(new Cliente { IdUsuario = user.IdUsuario });
+
+        var cliente = new Cliente
+        {
+            IdUsuario = usuario.IdUsuario
+        };
+        _db.Clientes.Add(cliente);
         await _db.SaveChangesAsync(cancellationToken);
+
         await transaction.CommitAsync(cancellationToken);
 
-        return Ok(CreateResponse(user, role.Nombre));
+        var token = _seguridadService.GenerarToken(usuario, rolCliente.Nombre);
+        var respuesta = new AuthResponse(usuario.IdUsuario, $"{usuario.Nombres} {usuario.Apellidos}", rolCliente.Nombre, token);
+        return Ok(respuesta);
     }
 
     [HttpPost("login")]
     public async Task<IActionResult> Login(LoginRequest request, CancellationToken cancellationToken)
     {
-        var email = request.Correo.Trim().ToLowerInvariant();
-        var user = await _db.Usuarios.SingleOrDefaultAsync(x => x.Correo == email, cancellationToken);
-        if (user is null || user.Estado != EstadoRegistro.ACTIVO)
-            return Unauthorized(new { mensaje = "Correo o contraseña incorrectos." });
+        var correo = request.Correo.Trim().ToLowerInvariant();
+        var usuario = await _db.Usuarios.SingleOrDefaultAsync(x => x.Correo == correo, cancellationToken);
 
-        var check = _passwordHasher.VerifyHashedPassword(user, user.PasswordHash, request.Contrasena);
-        if (check == PasswordVerificationResult.Failed)
+        if (usuario == null || usuario.Estado != EstadoRegistro.ACTIVO)
+        {
             return Unauthorized(new { mensaje = "Correo o contraseña incorrectos." });
+        }
 
-        var roleName = await _db.Roles.Where(x => x.IdRol == user.IdRol).Select(x => x.Nombre).SingleAsync(cancellationToken);
-        return Ok(CreateResponse(user, roleName));
+        var resultado = _passwordHasher.VerifyHashedPassword(usuario, usuario.PasswordHash, request.Contrasena);
+        if (resultado == PasswordVerificationResult.Failed)
+        {
+            return Unauthorized(new { mensaje = "Correo o contraseña incorrectos." });
+        }
+
+        var rol = await _db.Roles.SingleOrDefaultAsync(x => x.IdRol == usuario.IdRol, cancellationToken);
+        if (rol == null || rol.Estado != EstadoRegistro.ACTIVO)
+        {
+            return Unauthorized(new { mensaje = "El usuario no tiene un rol activo asignado." });
+        }
+
+        var token = _seguridadService.GenerarToken(usuario, rol.Nombre);
+        var respuesta = new AuthResponse(usuario.IdUsuario, $"{usuario.Nombres} {usuario.Apellidos}", rol.Nombre, token);
+        return Ok(respuesta);
     }
 
-    private AuthResponse CreateResponse(Usuario user, string role)
+    [Authorize]
+    [HttpPost("logout")]
+    public async Task<IActionResult> Logout(CancellationToken cancellationToken)
     {
-        var claims = new[]
+        var idUsuario = SeguridadService.ObtenerIdUsuario(User);
+        var jti = SeguridadService.ObtenerJti(User);
+
+        if (idUsuario == null || string.IsNullOrWhiteSpace(jti))
         {
-            new Claim(ClaimTypes.NameIdentifier, user.IdUsuario.ToString()),
-            new Claim(ClaimTypes.Name, user.Correo),
-            new Claim(ClaimTypes.Role, role)
-        };
-        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_config["Jwt:Key"]!));
-        var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
-        var expires = DateTime.UtcNow.AddHours(_config.GetValue<int?>("Jwt:ExpirationHours") ?? 6);
-        var token = new JwtSecurityToken(_config["Jwt:Issuer"], _config["Jwt:Audience"], claims,
-            expires: expires, signingCredentials: credentials);
-        return new AuthResponse(user.IdUsuario, $"{user.Nombres} {user.Apellidos}", role,
-            new JwtSecurityTokenHandler().WriteToken(token));
+            return Unauthorized(new { mensaje = "El token no es válido." });
+        }
+
+        var fechaExpiracion = ObtenerFechaExpiracionDelTokenActual();
+        if (fechaExpiracion == null)
+        {
+            return BadRequest(new { mensaje = "No se pudo cerrar la sesión." });
+        }
+
+        await _seguridadService.RevocarTokenAsync(jti, idUsuario.Value, fechaExpiracion.Value, cancellationToken);
+        return Ok(new { mensaje = "Sesión cerrada correctamente." });
+    }
+
+    private DateTime? ObtenerFechaExpiracionDelTokenActual()
+    {
+        var authHeader = Request.Headers.Authorization.ToString();
+        if (string.IsNullOrWhiteSpace(authHeader) || !authHeader.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
+        {
+            return null;
+        }
+
+        var token = authHeader.Substring("Bearer ".Length).Trim();
+        if (string.IsNullOrWhiteSpace(token))
+        {
+            return null;
+        }
+
+        return SeguridadService.ObtenerFechaExpiracionUtc(token);
+    }
+
+    private static string? ValidarContrasena(string contrasena)
+    {
+        if (string.IsNullOrWhiteSpace(contrasena) || contrasena.Length < 8)
+        {
+            return "La contraseña debe tener al menos 8 caracteres.";
+        }
+
+        var tieneLetra = contrasena.Any(char.IsLetter);
+        var tieneNumero = contrasena.Any(char.IsDigit);
+        if (!tieneLetra || !tieneNumero)
+        {
+            return "La contraseña debe incluir al menos una letra y un número.";
+        }
+
+        return null;
     }
 }
