@@ -1,0 +1,317 @@
+-- LE-FIL | Datos de prueba (05): Usuarios, Clientes, Productos, Compras, Inventario, Ventas, Pagos, Envios y Resenas
+-- Ejecutar dentro de transaccion despues de los catalogos iniciales (01 a 04).
+
+BEGIN;
+
+-- 1. Usuarios de prueba
+INSERT INTO usuario (id_rol, nombres, apellidos, correo, password_hash, telefono, estado)
+SELECT r.id_rol, u.nombres, u.apellidos, u.correo, u.password_hash, u.telefono, 'ACTIVO'
+FROM (VALUES
+    ('ADMINISTRADOR', 'Elena', 'Vargas', 'admin@lefil.bo', '$2a$11$demo_hash_admin_lefil', '70011001'),
+    ('VENDEDOR', 'Mateo', 'Paredes', 'vendedor@lefil.bo', '$2a$11$demo_hash_vendedor_lefil', '70011002'),
+    ('CLIENTE', 'Carlos', 'Mendez', 'carlos.mendez@correo.bo', '$2a$11$demo_hash_carlos_lefil', '71822001'),
+    ('CLIENTE', 'Lucia', 'Rojas', 'lucia.rojas@correo.bo', '$2a$11$demo_hash_lucia_lefil', '71822002')
+) AS u(rol_nombre, nombres, apellidos, correo, password_hash, telefono)
+JOIN rol r ON r.nombre = u.rol_nombre
+ON CONFLICT (correo) DO NOTHING;
+
+-- 2. Clientes (1:1 con usuario)
+INSERT INTO cliente (id_usuario, documento_identidad, fecha_nacimiento, observaciones)
+SELECT u.id_usuario, c.doc, c.fnac::DATE, c.obs
+FROM (VALUES
+    ('carlos.mendez@correo.bo', '7123456-TJA', '1998-05-14', 'Cliente frecuente de tienda central'),
+    ('lucia.rojas@correo.bo', '8234567-SCZ', '2000-11-22', 'Prefiere envios a domicilio')
+) AS c(correo, doc, fnac, obs)
+JOIN usuario u ON u.correo = c.correo
+ON CONFLICT (id_usuario) DO NOTHING;
+
+-- 3. Direcciones de clientes
+INSERT INTO direccion_cliente (id_cliente, id_ciudad, alias, zona, direccion, referencia, es_principal)
+SELECT cl.id_cliente, ci.id_ciudad, d.alias, d.zona, d.direccion, d.referencia, d.es_principal
+FROM (VALUES
+    ('carlos.mendez@correo.bo', 'Tarija', 'Casa', 'Las Panosas', 'Calle Ingavi #312', 'Porton cafe', TRUE),
+    ('carlos.mendez@correo.bo', 'Yacuiba', 'Trabajo', 'Centro', 'Av. San Martin #180', 'Edificio Norte piso 2', FALSE),
+    ('lucia.rojas@correo.bo', 'Santa Cruz de la Sierra', 'Departamento', 'Equipetrol', 'Calle Los Tucanes #45', 'Condominio Sol', TRUE)
+) AS d(correo, ciudad_nombre, alias, zona, direccion, referencia, es_principal)
+JOIN usuario u ON u.correo = d.correo
+JOIN cliente cl ON cl.id_usuario = u.id_usuario
+JOIN ciudad ci ON ci.nombre = d.ciudad_nombre
+WHERE NOT EXISTS (
+    SELECT 1 FROM direccion_cliente dc
+    WHERE dc.id_cliente = cl.id_cliente AND dc.alias = d.alias
+);
+
+-- 4. Productos
+INSERT INTO producto (id_categoria, id_marca, nombre, descripcion, publico_objetivo, estado)
+SELECT cat.id_categoria, m.id_marca, p.nombre, p.descripcion, p.publico::publico_objetivo_enum, 'ACTIVO'
+FROM (VALUES
+    ('Poleras', 'Marca propia LE FIL', 'Polera Basica Algodon', 'Polera 100% algodon peinado nacional', 'MASCULINO'),
+    ('Busos', 'Marca propia LE FIL', 'Buso Oversize LE-FIL', 'Buso corte oversize con friza liviana', 'UNISEX'),
+    ('Chompas', 'Andina Wear', 'Chompa Tejida Andina', 'Chompa de hilo suave para temporada fria', 'FEMENINO')
+) AS p(cat_nombre, marca_nombre, nombre, descripcion, publico)
+JOIN categoria cat ON cat.nombre = p.cat_nombre
+JOIN marca m ON m.nombre = p.marca_nombre
+WHERE NOT EXISTS (SELECT 1 FROM producto pr WHERE pr.nombre = p.nombre);
+
+-- 5. Imagenes de productos
+INSERT INTO imagen_producto (id_producto, url_imagen, texto_alternativo, es_principal)
+SELECT pr.id_producto, img.url, img.alt, img.es_principal
+FROM (VALUES
+    ('Polera Basica Algodon', 'https://cdn.lefil.bo/img/polera-basica-1.jpg', 'Polera Basica Algodon frente', TRUE),
+    ('Polera Basica Algodon', 'https://cdn.lefil.bo/img/polera-basica-2.jpg', 'Polera Basica Algodon detalle', FALSE),
+    ('Buso Oversize LE-FIL', 'https://cdn.lefil.bo/img/buso-oversize-1.jpg', 'Buso Oversize LE-FIL frente', TRUE),
+    ('Chompa Tejida Andina', 'https://cdn.lefil.bo/img/chompa-andina-1.jpg', 'Chompa Tejida Andina frente', TRUE)
+) AS img(prod_nombre, url, alt, es_principal)
+JOIN producto pr ON pr.nombre = img.prod_nombre
+WHERE NOT EXISTS (
+    SELECT 1 FROM imagen_producto ip WHERE ip.id_producto = pr.id_producto AND ip.url_imagen = img.url
+);
+
+-- 6. Variantes de producto (SKU)
+INSERT INTO variante_producto (id_producto, id_talla, id_color, sku, procedencia, precio, costo, estado)
+SELECT pr.id_producto, t.id_talla, c.id_color, v.sku, v.procedencia::procedencia_enum, v.precio, v.costo, 'ACTIVO'
+FROM (VALUES
+    ('Polera Basica Algodon', 'M', 'Negro', 'POL-NEG-M-BO', 'BOLIVIA', 85.00, 45.00),
+    ('Polera Basica Algodon', 'L', 'Blanco', 'POL-BLA-L-BO', 'BOLIVIA', 85.00, 45.00),
+    ('Buso Oversize LE-FIL', 'M', 'Beige', 'BUS-BEI-M-PE', 'PERU', 180.00, 105.00),
+    ('Chompa Tejida Andina', 'S', 'Vino', 'CHO-VIN-S-PE', 'PERU', 220.00, 130.00)
+) AS v(prod_nombre, talla_cod, color_nom, sku, procedencia, precio, costo)
+JOIN producto pr ON pr.nombre = v.prod_nombre
+JOIN talla t ON t.codigo = v.talla_cod
+JOIN color c ON c.nombre = v.color_nom
+ON CONFLICT (sku) DO NOTHING;
+
+-- 7. Compras a proveedores (1 RECIBIDA y 1 PENDIENTE)
+INSERT INTO compra (id_proveedor, id_usuario, fecha_compra, numero_comprobante, estado)
+SELECT p.id_proveedor, u.id_usuario, cmp.fecha::TIMESTAMPTZ, cmp.comp, cmp.estado::estado_compra_enum
+FROM (VALUES
+    ('Textiles del Sur S.R.L.', 'admin@lefil.bo', '2026-12-01 10:00:00-04', 'FAC-001-2026', 'RECIBIDA'),
+    ('Confecciones Andinas Lima', 'admin@lefil.bo', '2026-12-05 15:30:00-04', 'FAC-002-2026', 'PENDIENTE')
+) AS cmp(prov_nombre, usr_correo, fecha, comp, estado)
+JOIN proveedor p ON p.nombre = cmp.prov_nombre
+JOIN usuario u ON u.correo = cmp.usr_correo
+WHERE NOT EXISTS (SELECT 1 FROM compra c WHERE c.numero_comprobante = cmp.comp);
+
+INSERT INTO detalle_compra (id_compra, id_variante, cantidad, costo_unitario)
+SELECT c.id_compra, vp.id_variante, dc.cantidad, dc.costo
+FROM (VALUES
+    ('FAC-001-2026', 'POL-NEG-M-BO', 50, 45.00),
+    ('FAC-001-2026', 'POL-BLA-L-BO', 30, 45.00),
+    ('FAC-002-2026', 'BUS-BEI-M-PE', 20, 105.00),
+    ('FAC-002-2026', 'CHO-VIN-S-PE', 15, 130.00)
+) AS dc(comp, sku, cantidad, costo)
+JOIN compra c ON c.numero_comprobante = dc.comp
+JOIN variante_producto vp ON vp.sku = dc.sku
+ON CONFLICT (id_compra, id_variante) DO NOTHING;
+
+-- 8. Inventario inicial por ubicacion + control de operacion + movimientos + kardex
+INSERT INTO inventario (id_variante, id_ubicacion, stock, stock_minimo)
+SELECT vp.id_variante, ub.id_ubicacion, inv.stock, inv.stock_minimo
+FROM (VALUES
+    ('POL-NEG-M-BO', 'Almacen principal', 50, 10),
+    ('POL-BLA-L-BO', 'Almacen principal', 30, 10),
+    ('POL-NEG-M-BO', 'Tienda principal', 13, 5),
+    ('BUS-BEI-M-PE', 'Tienda principal', 9, 3),
+    ('CHO-VIN-S-PE', 'Tienda principal', 8, 2)
+) AS inv(sku, ub_nombre, stock, stock_minimo)
+JOIN variante_producto vp ON vp.sku = inv.sku
+JOIN ubicacion ub ON ub.nombre = inv.ub_nombre
+ON CONFLICT (id_variante, id_ubicacion) DO NOTHING;
+
+-- Control idempotente para la compra RECIBIDA FAC-001-2026
+INSERT INTO control_operacion_inventario (id_compra, id_ubicacion, id_usuario)
+SELECT c.id_compra, ub.id_ubicacion, u.id_usuario
+FROM compra c
+JOIN ubicacion ub ON ub.nombre = 'Almacen principal'
+JOIN usuario u ON u.correo = 'admin@lefil.bo'
+WHERE c.numero_comprobante = 'FAC-001-2026'
+  AND NOT EXISTS (SELECT 1 FROM control_operacion_inventario coi WHERE coi.id_compra = c.id_compra);
+
+-- Movimientos + Kardex de la compra FAC-001-2026 (si no existen)
+WITH mov_compra AS (
+    INSERT INTO movimiento_inventario (id_variante, id_ubicacion, id_usuario, tipo, cantidad, motivo, fecha_movimiento)
+    SELECT vp.id_variante, ub.id_ubicacion, u.id_usuario, 'ENTRADA', dc.cantidad, 'Ingreso compra FAC-001-2026', '2026-12-01 10:15:00-04'
+    FROM compra c
+    JOIN detalle_compra dc ON dc.id_compra = c.id_compra
+    JOIN variante_producto vp ON vp.id_variante = dc.id_variante
+    JOIN ubicacion ub ON ub.nombre = 'Almacen principal'
+    JOIN usuario u ON u.correo = 'admin@lefil.bo'
+    WHERE c.numero_comprobante = 'FAC-001-2026'
+      AND NOT EXISTS (
+          SELECT 1 FROM movimiento_inventario mi WHERE mi.motivo = 'Ingreso compra FAC-001-2026' AND mi.id_variante = vp.id_variante
+      )
+    RETURNING id_movimiento, cantidad
+)
+INSERT INTO kardex_inventario (id_movimiento, id_compra, stock_anterior, stock_posterior)
+SELECT mc.id_movimiento, c.id_compra, 0, mc.cantidad
+FROM mov_compra mc
+JOIN compra c ON c.numero_comprobante = 'FAC-001-2026';
+
+-- 9. Cupones promocionales
+INSERT INTO cupon (codigo, descripcion, tipo_descuento, valor, fecha_inicio, fecha_fin, usos_maximos, estado) VALUES
+    ('BIENVENIDA10', 'Descuento del 10% en primera compra', 'PORCENTAJE', 10.00, '2026-12-01 00:00:00-04', '2027-01-31 23:59:59-04', 100, 'ACTIVO'),
+    ('LEFIL20', 'Descuento fijo de 20 Bs', 'MONTO_FIJO', 20.00, '2026-12-01 00:00:00-04', '2026-12-31 23:59:59-04', 50, 'ACTIVO')
+ON CONFLICT (codigo) DO NOTHING;
+
+-- 10. Reserva de prueba (Lucia)
+INSERT INTO reserva (id_cliente, fecha_reserva, fecha_vencimiento, estado, observaciones)
+SELECT cl.id_cliente, '2026-12-06 09:00:00-04', '2026-12-09 09:00:00-04', 'CONFIRMADA', 'Reserva de prueba por 72 horas'
+FROM usuario u
+JOIN cliente cl ON cl.id_usuario = u.id_usuario
+WHERE u.correo = 'lucia.rojas@correo.bo'
+  AND NOT EXISTS (SELECT 1 FROM reserva r WHERE r.id_cliente = cl.id_cliente AND r.observaciones = 'Reserva de prueba por 72 horas');
+
+INSERT INTO detalle_reserva (id_reserva, id_variante, cantidad, precio_unitario)
+SELECT r.id_reserva, vp.id_variante, 1, vp.precio
+FROM reserva r
+JOIN cliente cl ON cl.id_cliente = r.id_cliente
+JOIN usuario u ON u.id_usuario = cl.id_usuario
+JOIN variante_producto vp ON vp.sku = 'CHO-VIN-S-PE'
+WHERE u.correo = 'lucia.rojas@correo.bo'
+  AND r.observaciones = 'Reserva de prueba por 72 horas'
+ON CONFLICT (id_reserva, id_variante) DO NOTHING;
+
+-- 11. Ventas de prueba (1 PAGADA con cupon, pago QR, envio y kardex; 1 PENDIENTE con fechas envio NULL)
+INSERT INTO venta (id_cliente, id_usuario, fecha_venta, estado)
+SELECT cl.id_cliente, vend.id_usuario, '2026-12-06 14:30:00-04', 'PAGADA'
+FROM usuario u_cli
+JOIN cliente cl ON cl.id_usuario = u_cli.id_usuario
+JOIN usuario vend ON vend.correo = 'vendedor@lefil.bo'
+WHERE u_cli.correo = 'carlos.mendez@correo.bo'
+  AND NOT EXISTS (
+      SELECT 1 FROM venta v WHERE v.id_cliente = cl.id_cliente AND v.fecha_venta = '2026-12-06 14:30:00-04'
+  );
+
+INSERT INTO venta (id_cliente, id_usuario, fecha_venta, estado)
+SELECT cl.id_cliente, vend.id_usuario, '2026-12-07 16:00:00-04', 'PENDIENTE'
+FROM usuario u_cli
+JOIN cliente cl ON cl.id_usuario = u_cli.id_usuario
+JOIN usuario vend ON vend.correo = 'vendedor@lefil.bo'
+WHERE u_cli.correo = 'lucia.rojas@correo.bo'
+  AND NOT EXISTS (
+      SELECT 1 FROM venta v WHERE v.id_cliente = cl.id_cliente AND v.fecha_venta = '2026-12-07 16:00:00-04'
+  );
+
+-- Detalle venta #1 (Carlos: 2 poleras x 85 = 170, 1 buso x 180 = 180 -> bruto 350, desc linea 10 -> 340)
+INSERT INTO detalle_venta (id_venta, id_variante, cantidad, precio_unitario, descuento)
+SELECT v.id_venta, vp.id_variante, dv.cantidad, vp.precio, dv.descuento
+FROM venta v
+JOIN cliente cl ON cl.id_cliente = v.id_cliente
+JOIN usuario u ON u.id_usuario = cl.id_usuario
+JOIN (VALUES
+    ('POL-NEG-M-BO', 2, 10.00),
+    ('BUS-BEI-M-PE', 1, 0.00)
+) AS dv(sku, cantidad, descuento) ON TRUE
+JOIN variante_producto vp ON vp.sku = dv.sku
+WHERE u.correo = 'carlos.mendez@correo.bo'
+  AND v.fecha_venta = '2026-12-06 14:30:00-04'
+ON CONFLICT (id_venta, id_variante) DO NOTHING;
+
+-- Detalle venta #2 (Lucia: 1 chompa x 220)
+INSERT INTO detalle_venta (id_venta, id_variante, cantidad, precio_unitario, descuento)
+SELECT v.id_venta, vp.id_variante, 1, vp.precio, 0.00
+FROM venta v
+JOIN cliente cl ON cl.id_cliente = v.id_cliente
+JOIN usuario u ON u.id_usuario = cl.id_usuario
+JOIN variante_producto vp ON vp.sku = 'CHO-VIN-S-PE'
+WHERE u.correo = 'lucia.rojas@correo.bo'
+  AND v.fecha_venta = '2026-12-07 16:00:00-04'
+ON CONFLICT (id_venta, id_variante) DO NOTHING;
+
+-- Cupon aplicado en venta #1 (10% sobre 340 = 34.00 -> neto = 306.00)
+INSERT INTO venta_cupon (id_venta, id_cupon, descuento_aplicado)
+SELECT v.id_venta, c.id_cupon, 34.00
+FROM venta v
+JOIN cliente cl ON cl.id_cliente = v.id_cliente
+JOIN usuario u ON u.id_usuario = cl.id_usuario
+JOIN cupon c ON c.codigo = 'BIENVENIDA10'
+WHERE u.correo = 'carlos.mendez@correo.bo'
+  AND v.fecha_venta = '2026-12-06 14:30:00-04'
+ON CONFLICT (id_venta, id_cupon) DO NOTHING;
+
+-- Pago confirmado en venta #1
+INSERT INTO pago (id_venta, fecha_pago, monto, metodo, referencia, estado)
+SELECT v.id_venta, '2026-12-06 14:32:00-04', 306.00, 'QR', 'QR-SIMPLE-998811', 'CONFIRMADO'
+FROM venta v
+JOIN cliente cl ON cl.id_cliente = v.id_cliente
+JOIN usuario u ON u.id_usuario = cl.id_usuario
+WHERE u.correo = 'carlos.mendez@correo.bo'
+  AND v.fecha_venta = '2026-12-06 14:30:00-04'
+  AND NOT EXISTS (SELECT 1 FROM pago p WHERE p.id_venta = v.id_venta AND p.referencia = 'QR-SIMPLE-998811');
+
+-- Envios: #1 EN_TRANSITO, #2 PENDIENTE (con fechas NULL)
+INSERT INTO envio (id_venta, id_direccion, empresa_transporte, codigo_seguimiento, fecha_envio, fecha_entrega, costo_envio, estado)
+SELECT v.id_venta, dc.id_direccion, 'Trans Tarija Express', 'TRJ-2026-0001', '2026-12-06 17:00:00-04', NULL, 15.00, 'EN_TRANSITO'
+FROM venta v
+JOIN cliente cl ON cl.id_cliente = v.id_cliente
+JOIN usuario u ON u.id_usuario = cl.id_usuario
+JOIN direccion_cliente dc ON dc.id_cliente = cl.id_cliente AND dc.es_principal = TRUE
+WHERE u.correo = 'carlos.mendez@correo.bo'
+  AND v.fecha_venta = '2026-12-06 14:30:00-04'
+ON CONFLICT (id_venta) DO NOTHING;
+
+INSERT INTO envio (id_venta, id_direccion, empresa_transporte, codigo_seguimiento, fecha_envio, fecha_entrega, costo_envio, estado)
+SELECT v.id_venta, dc.id_direccion, NULL, NULL, NULL, NULL, 25.00, 'PENDIENTE'
+FROM venta v
+JOIN cliente cl ON cl.id_cliente = v.id_cliente
+JOIN usuario u ON u.id_usuario = cl.id_usuario
+JOIN direccion_cliente dc ON dc.id_cliente = cl.id_cliente AND dc.es_principal = TRUE
+WHERE u.correo = 'lucia.rojas@correo.bo'
+  AND v.fecha_venta = '2026-12-07 16:00:00-04'
+ON CONFLICT (id_venta) DO NOTHING;
+
+-- Control de operacion + movimiento + kardex para venta #1 (Tienda principal)
+INSERT INTO control_operacion_inventario (id_venta, id_ubicacion, id_usuario)
+SELECT v.id_venta, ub.id_ubicacion, v.id_usuario
+FROM venta v
+JOIN cliente cl ON cl.id_cliente = v.id_cliente
+JOIN usuario u ON u.id_usuario = cl.id_usuario
+JOIN ubicacion ub ON ub.nombre = 'Tienda principal'
+WHERE u.correo = 'carlos.mendez@correo.bo'
+  AND v.fecha_venta = '2026-12-06 14:30:00-04'
+  AND NOT EXISTS (SELECT 1 FROM control_operacion_inventario coi WHERE coi.id_venta = v.id_venta);
+
+WITH mov_venta AS (
+    INSERT INTO movimiento_inventario (id_variante, id_ubicacion, id_usuario, tipo, cantidad, motivo, fecha_movimiento)
+    SELECT dv.id_variante, ub.id_ubicacion, v.id_usuario, 'SALIDA', dv.cantidad, 'Salida por venta #1 (2026-12-06)', '2026-12-06 14:31:00-04'
+    FROM venta v
+    JOIN cliente cl ON cl.id_cliente = v.id_cliente
+    JOIN usuario u ON u.id_usuario = cl.id_usuario
+    JOIN detalle_venta dv ON dv.id_venta = v.id_venta
+    JOIN ubicacion ub ON ub.nombre = 'Tienda principal'
+    WHERE u.correo = 'carlos.mendez@correo.bo'
+      AND v.fecha_venta = '2026-12-06 14:30:00-04'
+      AND NOT EXISTS (
+          SELECT 1 FROM movimiento_inventario mi WHERE mi.motivo = 'Salida por venta #1 (2026-12-06)' AND mi.id_variante = dv.id_variante
+      )
+    RETURNING id_movimiento, id_variante, cantidad
+)
+INSERT INTO kardex_inventario (id_movimiento, id_venta, stock_anterior, stock_posterior)
+SELECT
+    mv.id_movimiento,
+    v.id_venta,
+    inv.stock + mv.cantidad,
+    inv.stock
+FROM mov_venta mv
+JOIN venta v ON v.fecha_venta = '2026-12-06 14:30:00-04'
+JOIN ubicacion ub ON ub.nombre = 'Tienda principal'
+JOIN inventario inv ON inv.id_variante = mv.id_variante AND inv.id_ubicacion = ub.id_ubicacion;
+
+-- 12. Favoritos y Resenas
+INSERT INTO favorito (id_cliente, id_producto)
+SELECT cl.id_cliente, pr.id_producto
+FROM usuario u
+JOIN cliente cl ON cl.id_usuario = u.id_usuario
+JOIN producto pr ON pr.nombre = 'Buso Oversize LE-FIL'
+WHERE u.correo = 'carlos.mendez@correo.bo'
+ON CONFLICT (id_cliente, id_producto) DO NOTHING;
+
+INSERT INTO resena (id_cliente, id_producto, calificacion, comentario, estado)
+SELECT cl.id_cliente, pr.id_producto, 5, 'Excelente tela y muy comoda para uso diario.', 'PUBLICADA'
+FROM usuario u
+JOIN cliente cl ON cl.id_usuario = u.id_usuario
+JOIN producto pr ON pr.nombre = 'Polera Basica Algodon'
+WHERE u.correo = 'carlos.mendez@correo.bo'
+ON CONFLICT (id_cliente, id_producto) DO NOTHING;
+
+COMMIT;
