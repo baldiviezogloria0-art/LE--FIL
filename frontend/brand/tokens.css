@@ -1,18 +1,24 @@
 :root {
-  /* Paleta LE-FIL: cuatro colores de marca */
-  --lf-charcoal: #17191a;
-  --lf-thread: #f4f1e9;
-  --lf-linen: #c9d4cc;
-  --lf-brass: #d9af68;
+  /* Identidad LE-FIL: oliva, tonos de lino y marfil */
+  --lf-olive: #414b38;
+  --lf-dark: #252c22;
+  --lf-sand: #e5d8c5;
+  --lf-ivory: #f6f4ee;
+  --lf-sage: #a7aa98;
 
-  --lf-display: "Sora", "Manrope", Arial, sans-serif;
+  /* Alias legibles para la vista previa */
+  --olive: var(--lf-olive);
+  --dark: var(--lf-dark);
+  --sand: var(--lf-sand);
+  --ivory: var(--lf-ivory);
+  --sage: var(--lf-sage);
+
+  --lf-display: "Cormorant Garamond", Georgia, serif;
   --lf-interface: "Manrope", "Avenir Next", Avenir, Arial, sans-serif;
-
   --lf-text-small: 0.875rem;
   --lf-text-base: 1rem;
-  --lf-title: clamp(2.5rem, 5.4vw, 4.75rem);
-  --lf-section-title: clamp(1.9rem, 3vw, 2.8rem);
-
+  --lf-title: clamp(2.625rem, 5.5vw, 5.25rem);
+  --lf-section-title: clamp(1.75rem, 4vw, 2.8125rem);
   --lf-space-1: 0.25rem;
   --lf-space-2: 0.5rem;
   --lf-space-3: 0.75rem;
@@ -21,12 +27,11 @@
   --lf-space-8: 2rem;
   --lf-space-12: 3rem;
   --lf-space-16: 4rem;
-
-  --lf-focus: 0 0 0 3px rgb(217 175 104 / 55%);
+  --lf-focus: 0 0 0 3px rgb(65 75 56 / 35%);
   --lf-motion: 180ms ease;
 
-  color: var(--lf-thread);
-  background: var(--lf-charcoal);
+  color: var(--lf-dark);
+  background: var(--lf-ivory);
   font-family: var(--lf-interface);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -39,8 +44,9 @@
 body {
   margin: 0;
   min-width: 320px;
-  background: var(--lf-charcoal);
-  color: var(--lf-thread);
+  background: var(--lf-ivory);
+  color: var(--lf-dark);
+  font-family: var(--lf-interface);
 }
 
 h1,
@@ -52,71 +58,15 @@ input,
 select,
 textarea { font: inherit; }
 
-.lf-button {
-  display: inline-flex;
-  min-height: 48px;
-  align-items: center;
-  justify-content: center;
-  padding: 0 1.25rem;
-  border: 1px solid transparent;
-  border-radius: 6px;
-  font-weight: 700;
-  text-decoration: none;
-  transition: color var(--lf-motion), background-color var(--lf-motion), border-color var(--lf-motion);
-  cursor: pointer;
-}
-
-.lf-button--primary {
-  color: var(--lf-charcoal);
-  background: var(--lf-brass);
-}
-
-.lf-button--primary:hover {
-  color: var(--lf-thread);
-  border-color: var(--lf-thread);
-  background: var(--lf-charcoal);
-}
-
-.lf-button--secondary {
-  color: var(--lf-thread);
-  border-color: rgb(244 241 233 / 50%);
-  background: transparent;
-}
-
-.lf-button--secondary:hover {
-  border-color: var(--lf-brass);
-  color: var(--lf-brass);
-}
-
-.lf-product-card {
-  overflow: hidden;
-  border-radius: 10px;
-  color: var(--lf-charcoal);
-  background: var(--lf-linen);
-}
-
-.lf-field {
-  width: 100%;
-  min-height: 48px;
-  padding: 0 14px;
-  border: 1px solid rgb(244 241 233 / 44%);
-  border-radius: 6px;
-  color: var(--lf-thread);
-  background: rgb(244 241 233 / 5%);
-}
-
-.lf-field::placeholder { color: rgb(244 241 233 / 70%); }
-.lf-field:focus-visible { border-color: var(--lf-brass); }
-
 :focus-visible {
-  outline: 2px solid var(--lf-brass);
+  outline: 2px solid var(--lf-olive);
   outline-offset: 3px;
   box-shadow: var(--lf-focus);
 }
 
 ::selection {
-  color: var(--lf-charcoal);
-  background: var(--lf-brass);
+  color: var(--lf-ivory);
+  background: var(--lf-olive);
 }
 
 @media (prefers-reduced-motion: reduce) {

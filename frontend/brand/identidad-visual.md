@@ -1,109 +1,77 @@
 # LE-FIL · Identidad visual
 
-**Dirección creativa:** Taller nocturno  
-**Versión:** 3.0 · 9 de diciembre de 2026
+**Dirección creativa:** Comodidad esencial
+**Versión:** 4.0 · 9 de diciembre de 2026
 
 ## Idea de marca
 
-LE-FIL acompaña tres momentos: elegir una prenda, encargar una pieza y ajustar lo que ya existe. La dirección toma referencias de un taller al final del día: fondo profundo, luz cálida sobre la tela y marcas de tiza o hilo en puntos precisos. El contraste deja que la prenda sea la protagonista.
+LE-FIL crea conjuntos y pijamas unisex para acompañar el descanso y la vida cotidiana. La identidad combina una base oliva profunda con tonos cálidos de lino y marfil: se siente tranquila, cuidada y actual, mientras las prendas conservan el protagonismo.
 
-**Personalidad:** elegante, experta, actual y acogedora.  
-**Frase de marca:** «Tu estilo, a tu medida.»  
-**Gesto propio:** una línea de hilo latón que cose la navegación con las imágenes y aparece solo donde guía la mirada.
+**Personalidad:** cómoda, cercana, elegante y contemporánea.
+**Frase de marca:** «Tu comodidad. Tu estilo.»
+**Gesto propio:** el hilo y la aguja del logotipo evocan la confección; las costuras visibles y los detalles de tela refuerzan el oficio sin llenar la interfaz de adornos.
 
-## Paleta de cuatro colores
+## Paleta de cinco colores
 
 | Nombre | HEX | Uso |
 |---|---|---|
-| Carbón de taller | `#17191A` | Fondo principal, navegación y superficies oscuras |
-| Hilo natural | `#F4F1E9` | Titulares, texto y espacios de lectura sobre Carbón |
-| Lino salvia | `#C9D4CC` | Tarjetas y fondos de fotografía para separar la prenda del fondo |
-| Latón | `#D9AF68` | Puntadas, selección, pequeños detalles y botones destacados |
+| Oliva LE-FIL | `#414B38` | Cabecera, franja superior, acciones principales y acentos de marca |
+| Oliva profundo | `#252C22` | Texto, footer y contraste oscuro |
+| Arena | `#E5D8C5` | Panel hero y superficies cálidas para presentar prendas |
+| Marfil | `#F6F4EE` | Fondo principal, lectura y etiquetas claras |
+| Salvia | `#A7AA98` | Variación suave, filtros y detalles secundarios |
 
-Usar Carbón con Hilo natural para lectura. Las tarjetas de producto usan Lino salvia y dejan la fotografía sin marcos internos, para que los colores de la prenda resalten. El Latón funciona mejor como hilo y señal breve; para texto sobre Latón, usar Carbón. No se agregan colores a la marca para estados: acompañarlos siempre con texto o icono.
+La paleta toma los colores del diseño de referencia. Usar Oliva LE-FIL para acciones principales; reservar Oliva profundo para textos y zonas de contraste. Arena y Marfil dan calidez a las superficies, mientras Salvia acompaña sin competir con el color de cada prenda. El color de las prendas es contenido fotográfico o ilustrativo, no un color adicional de marca.
 
 ## Dirección visual y composición
 
-- **Escritorio:** cabecera baja y hero de dos columnas. A la izquierda, frase breve y acciones; a la derecha, una prenda grande sobre una tarjeta Lino salvia.
-- **Catálogo:** 3 columnas amplias en escritorio, 2 en tabletas y 1 en móvil. Fotografía vertical 4:5, nombre y precio debajo, sin convertir cada atributo en una tarjeta secundaria.
-- **Móvil:** navegación compacta desplegable, titular arriba, prenda después, acciones de ancho cómodo y tarjetas a todo el ancho.
-- **Alineación:** texto a la izquierda; fotografías limpias y centradas dentro del área de producto. Evitar centrar toda la página.
-- **Detalle distintivo:** trazos cortos de hilo Latón pueden bordear una imagen o conectar dos zonas. Usarlos una vez por vista, sin fondos degradados ni decoración repetida.
-
-### Wireframe de escritorio
-
-```text
-┌────────────────────────────────────────────────────────────────┐
-│ LE-FIL            Colección   A medida   Arreglos   [Consulta] │
-├───────────────────────────────┬────────────────────────────────┤
-│ Vestir a                      │                                │
-│ tu manera.                    │    Prenda destacada            │
-│                               │    sobre Lino salvia           │
-│ Prendas listas y ajustes      │    con una puntada Latón       │
-│ pensados para ti.             │                                │
-│ [Ver colección] [Pedir ajuste]│                                │
-├───────────────────────────────┴────────────────────────────────┤
-│                    Colección             Ver todas             │
-│     [prenda]              [prenda]              [prenda]        │
-└────────────────────────────────────────────────────────────────┘
-```
-
-### Wireframe de móvil
-
-```text
-┌─────────────────────────┐
-│ LE-FIL             [≡]  │
-│ Vestir a                │
-│ tu manera.              │
-│ Prendas listas y        │
-│ ajustes pensados para ti│
-│ [Ver colección]         │
-│ [Prenda destacada]      │
-│ Colección               │
-│ [Prenda]                │
-│ [Prenda]                │
-└─────────────────────────┘
-```
+- **Escritorio:** franja superior oliva, cabecera clara con marca, navegación y acciones de cuenta, luego un hero en dos columnas con mensaje y botón a la izquierda y una imagen de prenda a la derecha.
+- **Catálogo:** cuatro columnas amplias en escritorio y dos en pantallas medianas; fichas con fotografía vertical, etiqueta discreta, nombre, variante y acción para agregar a la bolsa.
+- **Móvil:** cabecera compacta que permite navegar y acceder a búsqueda, cuenta y bolsa; el hero pasa a una columna y el catálogo conserva dos fichas cuando el ancho lo permite.
+- **Superficies:** fondos planos en Marfil, Arena y Oliva. Usar texturas fotográficas reales; evitar degradados decorativos y exceso de sombras.
+- **Ritmo:** titulares expresivos con serif, textos de interfaz claros y márgenes generosos.
 
 ## Tipografía
 
-- **Sora:** titulares y logotipo; usar peso 600–700 y frases cortas para una presencia moderna.
-- **Manrope:** navegación, precios, botones, formularios y texto corrido; pesos 400–700.
-- **Escala:** titular de portada 60–72 px en escritorio y 40–48 px en móvil; sección 30–38 px; producto 20–24 px; lectura 16–18 px; ayuda mínimo 14 px.
-- Cargar Sora y Manrope en el frontend cuando se integre la identidad; conservar `Arial` como respaldo de interfaz y `sans-serif` para el logotipo.
+- **Cormorant Garamond:** titulares y encabezados de sección para una expresión editorial, cálida y elegante.
+- **Manrope:** navegación, precios, botones, formularios y texto corrido; usar pesos 400–700.
+- **Escala:** titular de portada fluido entre 42 y 84 px; secciones entre 28 y 45 px; producto 16–20 px; lectura 16–18 px; ayudas desde 13 px.
+- Cargar las tipografías en el frontend al integrar la identidad; conservar Georgia y Arial como alternativas locales.
 
 ## Logotipo
 
-El monograma **L/F** se dibuja como dos líneas de patronaje. Una puntada de Latón entra por el costado y cruza el monograma para sugerir el paso del hilo por la tela. La marca incluye versiones clara y oscura con fondo transparente.
+El logotipo combina el nombre LE-FIL en serifas espaciadas, la leyenda «DISEÑO & CONFORT» y un gesto gráfico de hilo y aguja. La línea curva remite al hilo en movimiento y deja una silueta propia, reconocible en la cabecera y el pie de página.
 
-- Usar `logo-le-fil.svg` sobre Lino salvia o Hilo natural y `logo-le-fil-inverse.svg` sobre Carbón.
-- No aplicar sombra, bisel, deformación ni una línea de hilo extra alrededor del logotipo.
-- Mantener un margen libre del alto del monograma. En móvil, reducir el ancho a 132–150 px.
+- Usar `logo-le-fil.svg` sobre Marfil o Arena y `logo-le-fil-inverse.svg` sobre Oliva profundo.
+- Mantener proporciones y espacio libre alrededor; no estirar, inclinar, añadir efectos ni cambiar el dibujo.
+- En pantallas pequeñas, reducirlo sin bajar de 120 px de ancho para conservar la lectura de la leyenda.
 
 ## Componentes
 
-- **Acción principal:** fondo Latón, texto Carbón, altura mínima 48 px, radio 6 px. Hover: contorno Hilo natural, manteniendo el contraste.
-- **Acción secundaria:** texto Hilo natural con contorno sutil de Hilo natural; evitar competir con la acción principal.
-- **Tarjeta de prenda:** fondo Lino salvia, radio 10 px y foto 4:5 a sangre. Nombre y precio en Carbón; la disponibilidad se expresa con texto, no solo con color.
-- **Formulario:** campos carbón más claro derivado del fondo, borde Hilo natural de baja opacidad y foco Latón; etiqueta siempre visible.
-- **Movimiento:** transición breve al abrir menú o seleccionar talla. Respetar `prefers-reduced-motion`; no animar cada tarjeta al cargar.
+- **Acción principal:** fondo Oliva LE-FIL, texto claro, mínimo 48 px de alto y esquinas rectas. Hover con Oliva profundo.
+- **Acción secundaria:** fondo transparente y contorno Oliva LE-FIL; conservar contraste en todas las superficies.
+- **Ficha de prenda:** fotografía 3:4, etiqueta pequeña en Marfil, nombre y variante debajo y acción de ancho completo.
+- **Filtros:** botones compactos con contorno Salvia; el filtro activo se rellena con Oliva LE-FIL.
+- **Búsqueda y cuenta:** diálogos sencillos, campos con etiqueta o ayuda y controles táctiles de al menos 44 px.
+- **Movimiento:** transiciones breves; respetar `prefers-reduced-motion`.
 
 ## Fotografía de producto
 
-- Priorizar prendas reales con luz suave y textura visible. Usar fondo Lino salvia para prendas claras y Carbón para prendas salvia u oscuras.
-- Mantener recorte 4:5 consistente; dejar aire alrededor de la silueta para que se entiendan corte y caída.
-- Incluir al menos una vista de cuerpo completo y, cuando sea útil, un detalle de costura, tela o terminación.
-- Evitar filtros sepia, sombras duras y adornos sobre la prenda.
+- Priorizar fotografías reales de conjuntos y pijamas que muestren textura, caída y confección.
+- Mantener encuadre vertical coherente y fondo neutro, combinando Marfil, Arena u Oliva según contraste con la prenda.
+- Incluir vistas completas y, cuando aporte valor, detalles de tela, costuras o terminaciones.
+- Evitar filtros fuertes, recortes que oculten la silueta y decoraciones superpuestas.
+- Las ilustraciones y productos de la vista previa son demostrativos; reemplazarlos por imágenes y precios confirmados al conectar el catálogo.
 
 ## Accesibilidad y adaptación
 
-- Texto Hilo natural sobre Carbón; Carbón sobre Lino salvia y Latón. Mantener contraste de texto normal de al menos 4.5:1.
-- Botones y controles con área táctil mínima de 44 px, foco visible y nombres claros.
-- Al reducir la ventana, pasar de dos columnas a una sin ocultar acciones ni recortar la prenda.
-- El menú móvil usa un control desplegable con estado accesible; las imágenes tienen texto alternativo que describe la prenda.
+- Usar texto oscuro sobre Marfil, Arena y Salvia; texto claro sobre los fondos oliva. Comprobar contraste de texto normal de al menos 4.5:1.
+- Mantener controles con área táctil de 44 px o más, foco visible, etiquetas claras y nombres accesibles.
+- Reorganizar hero y catálogo en anchos menores sin ocultar navegación, acciones ni información del producto.
+- Las imágenes deben describir la prenda en su texto alternativo; los avisos de disponibilidad no deben depender solo del color.
 
 ## Archivos
 
-- [`tokens.css`](./tokens.css): paleta de cuatro colores, tipografía y componentes.
-- [`logo-le-fil.svg`](./logo-le-fil.svg) y [`logo-le-fil-inverse.svg`](./logo-le-fil-inverse.svg): logotipo en versiones clara y oscura.
-- [`preview.html`](./preview.html): muestra responsiva con portada, catálogo y menú móvil.
+- [`tokens.css`](./tokens.css): paleta, tipografía, espaciado y preferencias de movimiento.
+- [`logo-le-fil.svg`](./logo-le-fil.svg) y [`logo-le-fil-inverse.svg`](./logo-le-fil-inverse.svg): versiones oliva y clara del nuevo logotipo.
+- [`preview.html`](./preview.html): demostración responsiva de la tienda, filtros, búsqueda y bolsa.
