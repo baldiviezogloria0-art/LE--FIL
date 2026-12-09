@@ -25,9 +25,10 @@ Presentar LE-FIL y dejar claros los tres caminos para el cliente: elegir prendas
 - La primera pantalla identifica LE-FIL y explica qué ofrece el negocio.
 - Se distinguen visualmente prendas listas, confección a medida y arreglos.
 - Hay una acción clara que lleva a la colección y a sus categorías.
+- La navegación y el botón principal abren la vista de catálogo LF-08.
 - El diseño reutiliza la paleta y el logotipo nuevos y se adapta a móvil y escritorio.
 - El catálogo de la vista previa está marcado como demostrativo y no simula inventario confirmado.
 
 ## Entregable
 
-La vista completa está en [`preview.html`](./preview.html). Es una maqueta visual autónoma que se puede abrir sin instalar el proyecto; su estructura, estilos, ilustraciones y logotipos están incluidos en el archivo. En LF-11 y LF-12 se prepararán la estructura Vue y la navegación de la aplicación.
+La vista completa está en [`preview.html`](./preview.html). Es una maqueta visual autónoma que se puede abrir sin instalar el proyecto; su estructura, estilos, ilustraciones y logotipos están incluidos en el archivo. La navegación a la colección continúa en [`catalogo.html`](./catalogo.html). En LF-11 y LF-12 se prepararán la estructura Vue y la navegación de la aplicación.

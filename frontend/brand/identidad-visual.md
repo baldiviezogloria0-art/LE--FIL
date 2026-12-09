@@ -76,3 +76,4 @@ El logotipo combina el nombre LE-FIL en serifas espaciadas, la leyenda «DISEÑO
 - [`logo-le-fil.svg`](./logo-le-fil.svg) y [`logo-le-fil-inverse.svg`](./logo-le-fil-inverse.svg): versiones oliva y clara del nuevo logotipo.
 - [`preview.html`](./preview.html): maqueta autónoma de la tienda, búsqueda y bolsa.
 - [`pagina-principal.md`](./pagina-principal.md): alcance, estructura y criterios de revisión de LF-07.
+- [`catalogo.html`](./catalogo.html) y [`catalogo-productos.md`](./catalogo-productos.md): maqueta y criterios de diseño del catálogo LF-08.
