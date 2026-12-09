@@ -1,6 +1,7 @@
 using LEFil.Api.Data;
 using LEFil.Api.Dtos;
 using LEFil.Api.Models;
+using LEFil.Api.Servicios;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -9,13 +10,14 @@ namespace LEFil.Api.Controllers;
 
 [ApiController]
 [Route("api/inventarios/ajustes")]
-[Authorize(Roles = "VENDEDOR,ADMINISTRADOR")]
+[Authorize]
 public class AjustesInventarioController : ControllerBase
 {
     private readonly LeFilDbContext _db;
     public AjustesInventarioController(LeFilDbContext db) => _db = db;
 
     [HttpPost]
+    [RequierePermiso("inventario.ajustar")]
     public async Task<IActionResult> Ajustar(AjusteInventarioRequest request, CancellationToken cancellationToken)
     {
         if (request.Cantidad < 1) return BadRequest(new { mensaje = "La cantidad debe ser mayor que cero." });

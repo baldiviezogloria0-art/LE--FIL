@@ -41,6 +41,7 @@ public class LeFilDbContext : DbContext
     public DbSet<KardexInventario> KardexInventario => Set<KardexInventario>();
     public DbSet<Favorito> Favoritos => Set<Favorito>();
     public DbSet<Resena> Resenas => Set<Resena>();
+    public DbSet<SesionRevocada> SesionesRevocadas => Set<SesionRevocada>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

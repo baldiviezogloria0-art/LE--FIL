@@ -1,10 +1,12 @@
 using System.Text;
 using LEFil.Api.Data;
 using LEFil.Api.Models;
+using LEFil.Api.Servicios;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi;
 using Npgsql.NameTranslation;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -33,9 +35,29 @@ builder.Services.AddDbContext<LeFilDbContext>(options => options.UseNpgsql(conne
     .MapEnum<EstadoResena>("estado_resena_enum", nameTranslator: new NpgsqlNullNameTranslator())));
 
 builder.Services.AddScoped<IPasswordHasher<Usuario>, PasswordHasher<Usuario>>();
+builder.Services.AddScoped<SeguridadService>();
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc("v1", new OpenApiInfo { Title = "LE-FIL API", Version = "v1" });
+
+    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Name = "Authorization",
+        Description = "Ingrese el token JWT así: Bearer {token}",
+        In = ParameterLocation.Header,
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT"
+    });
+
+    options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
+    {
+        [new OpenApiSecuritySchemeReference("Bearer", document)] = new List<string>()
+    });
+});
+
 builder.Services.AddCors(options => options.AddPolicy("Frontend", policy => policy
     .WithOrigins(builder.Configuration.GetSection("Frontend:AllowedOrigins").Get<string[]>() ?? [])
     .AllowAnyHeader()
@@ -67,6 +89,43 @@ if (app.Environment.IsDevelopment())
 
 app.UseCors("Frontend");
 app.UseAuthentication();
+
+// Revisa que el token no esté revocado y que el usuario siga activo.
+app.Use(async (context, next) =>
+{
+    if (context.User?.Identity?.IsAuthenticated == true)
+    {
+        var seguridadService = context.RequestServices.GetRequiredService<SeguridadService>();
+        var idUsuario = SeguridadService.ObtenerIdUsuario(context.User);
+        var jti = SeguridadService.ObtenerJti(context.User);
+
+        if (idUsuario == null || string.IsNullOrWhiteSpace(jti))
+        {
+            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            await context.Response.WriteAsJsonAsync(new { mensaje = "El token no es válido." });
+            return;
+        }
+
+        var usuario = await seguridadService.ObtenerUsuarioActivoAsync(idUsuario.Value, context.RequestAborted);
+        if (usuario == null)
+        {
+            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            await context.Response.WriteAsJsonAsync(new { mensaje = "La sesión ya no es válida. Inicie sesión nuevamente." });
+            return;
+        }
+
+        var tokenRevocado = await seguridadService.TokenRevocadoAsync(jti, context.RequestAborted);
+        if (tokenRevocado)
+        {
+            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            await context.Response.WriteAsJsonAsync(new { mensaje = "La sesión fue cerrada. Inicie sesión nuevamente." });
+            return;
+        }
+    }
+
+    await next();
+});
+
 app.UseAuthorization();
 app.MapControllers();
 app.MapGet("/api/health", () => Results.Ok(new { estado = "disponible", servicio = "LE-FIL API" }));
