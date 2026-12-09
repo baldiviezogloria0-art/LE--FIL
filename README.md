@@ -12,7 +12,7 @@ LE-FIL es una plataforma web desarrollada para un negocio de costura y confecci�
 
 ## Tecnologías
 
-- **Frontend:** React (SPA).
+- **Frontend:** Vue (SPA).
 - **Backend:** ASP.NET Core y C# (API REST).
 - **Base de datos:** PostgreSQL.
 - **Diseño de base de datos:** DrawDB / DBML.
@@ -24,7 +24,7 @@ LE-FIL es una plataforma web desarrollada para un negocio de costura y confecci�
 LE--FIL/
 │
 ├── frontend/
-│   └── Aplicación web con React
+│   └── Aplicación web con Vue
 │
 ├── backend/
 │   └── API y lógica del sistema con ASP.NET Core
