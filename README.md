@@ -2,7 +2,7 @@
 
 ## Descripción del proyecto
 
-LE-FIL es una plataforma web desarrollada para un negocio de costura y confección de prendas de vestir. El sistema permitirá gestionar la venta de prendas confeccionadas, la confección de prendas a medida y los servicios de arreglos o modificaciones de ropa.
+LE-FIL es un sitio web responsivo para un negocio de costura y confección de prendas de vestir. Permitirá consultar y gestionar la venta de prendas confeccionadas, la confección de prendas a medida y los servicios de arreglos o modificaciones de ropa desde un navegador en computadoras y celulares.
 
 ## Servicios
 
@@ -12,7 +12,7 @@ LE-FIL es una plataforma web desarrollada para un negocio de costura y confecci�
 
 ## Tecnologías
 
-- **Frontend:** React (SPA).
+- **Frontend:** Vue.js para el sitio web responsivo.
 - **Backend:** ASP.NET Core y C# (API REST).
 - **Base de datos:** PostgreSQL.
 - **Diseño de base de datos:** DrawDB / DBML.
@@ -24,7 +24,7 @@ LE-FIL es una plataforma web desarrollada para un negocio de costura y confecci�
 LE--FIL/
 │
 ├── frontend/
-│   └── Aplicación web con React
+│   └── Sitio web responsivo con Vue.js
 │
 ├── backend/
 │   └── API y lógica del sistema con ASP.NET Core
@@ -64,8 +64,14 @@ Consulta el informe técnico completo en [docs/informe_base_datos.md](docs/infor
 
 En futuras etapas se podrán incorporar tablas específicas para gestionar órdenes de confección, medidas de clientes y materiales de costura.
 
+## Alcance y visión
+
+El proyecto final se desarrolla y presenta como un **sitio web responsivo**. Su interfaz se utilizará desde el navegador en computadoras, tabletas y celulares. La aplicación móvil no forma parte del alcance ni de los entregables actuales.
+
+Como visión a largo plazo, después de lanzar el sitio web y cuando el negocio se expanda, LE-FIL podrá evaluar una aplicación móvil complementaria que reutilice los servicios y datos del sistema.
+
 ## Estado del proyecto
 
 **En desarrollo.**
 
-Actualmente se trabaja en la documentación, normalización a 3FN y migración completa de la base de datos a PostgreSQL.
+Actualmente se trabaja en el diseño del sitio web, la documentación, la normalización a 3FN y la migración completa de la base de datos a PostgreSQL. La estructura e implementación del frontend Vue se desarrollarán en sus tareas correspondientes.
