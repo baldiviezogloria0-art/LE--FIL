@@ -2,7 +2,7 @@
 
 ## Propósito
 
-Presentar LE-FIL y dejar claros los tres caminos para el cliente: elegir prendas disponibles, solicitar confección a medida o pedir un arreglo. La página principal usa la identidad visual definida en [`identidad-visual.md`](./identidad-visual.md) y sirve como referencia para su futura implementación en Vue.
+Presentar LE-FIL y dejar claros los tres caminos para el cliente: elegir prendas disponibles, solicitar confección a medida o pedir un arreglo. La página principal usa la identidad visual definida en [`identidad-visual.md`](./identidad-visual.md) y sirve como referencia para el sitio web responsivo que se implementará con Vue.
 
 ## Estructura de la página
 
@@ -31,4 +31,4 @@ Presentar LE-FIL y dejar claros los tres caminos para el cliente: elegir prendas
 
 ## Entregable
 
-La vista completa está en [`preview.html`](./preview.html). Es una maqueta visual autónoma que se puede abrir sin instalar el proyecto; su estructura, estilos, ilustraciones y logotipos están incluidos en el archivo. La navegación a la colección continúa en [`catalogo.html`](./catalogo.html). En LF-11 y LF-12 se prepararán la estructura Vue y la navegación de la aplicación.
+La vista completa está en [`preview.html`](./preview.html). Es una maqueta visual autónoma que se puede abrir sin instalar el proyecto; su estructura, estilos, ilustraciones y logotipos están incluidos en el archivo. La navegación a la colección continúa en [`catalogo.html`](./catalogo.html). En LF-11 y LF-12 se prepararán la estructura Vue y la navegación del sitio web.

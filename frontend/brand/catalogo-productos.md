@@ -49,4 +49,4 @@ Presentar las prendas de LE-FIL de forma ordenada y facilitar que el cliente enc
 
 ## Entregable
 
-La vista autónoma está en [`catalogo.html`](./catalogo.html). Incluye estructura, estilos, logotipos, ilustraciones y comportamiento de búsqueda y filtros en un solo archivo. Sirve como referencia visual para implementar el catálogo en Vue y conectarlo con la API en las tareas de integración.
+La vista autónoma está en [`catalogo.html`](./catalogo.html). Incluye estructura, estilos, logotipos, ilustraciones y comportamiento de búsqueda y filtros en un solo archivo. Sirve como referencia visual para implementar la vista de catálogo del sitio web responsivo en Vue y conectarla con la API en las tareas de integración.
