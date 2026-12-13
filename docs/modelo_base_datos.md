@@ -27,7 +27,7 @@ El modelo normalizado queda conformado por **33 tablas** y **2 vistas SQL** (`vw
 
 | Área | Cambio Realizado | Justificación (3FN / Integridad) |
 | :--- | :--- | :--- |
-| **RBAC (+2 tablas)** | Se agregan `permiso` y `rol_permiso`. Se agrega `estado` a `rol`. | Control de acceso por permisos granulares para API .NET y React. |
+| **RBAC (+2 tablas)** | Se agregan `permiso` y `rol_permiso`. Se agrega `estado` a `rol`. | Control de acceso por permisos granulares para API .NET y Vue. |
 | **Geografía (+2 tablas)** | Se agregan `departamento` y `ciudad`. `direccion_cliente` y `ubicacion` referencian `id_ciudad`. | Elimina la dependencia transitiva `ciudad → departamento`. |
 | **Catálogo (+2 tablas)** | Se agregan `talla` y `color`, referenciados desde `variante_producto`. Se quita `publico_objetivo` de `categoria` (permanece solo en `producto`). | Elimina duplicación de categorías por género y texto inconsistente de tallas/colores. |
 | **Totales en Vistas (+2 vistas)** | Se eliminan `venta.subtotal`, `venta.descuento`, `venta.total` y `compra.total`. Se crean `vw_venta_totales` y `vw_compra_totales`. | Cumple 3FN 100% pura eliminando atributos derivados almacenados. |
@@ -185,8 +185,8 @@ erDiagram
 
 ---
 
-## 5. Flujo de Integración (React + API ASP.NET Core)
+## 5. Flujo de Integración (Vue + API ASP.NET Core)
 
 1. **Autenticación y RBAC:** El usuario inicia sesión contra `POST /api/auth/login`; .NET valida `usuario` + `rol` + `rol_permiso` + `permiso` y emite un JWT con sus permisos.
-2. **Catálogo en React:** Consume `GET /api/productos` uniendo `producto`, `categoria`, `marca`, `imagen_producto`, `variante_producto`, `talla`, `color` e `inventario`.
-3. **Checkout transaccional:** React envía `id_variante`, `cantidad`, `id_ubicacion`, `id_direccion`, `codigo_cupon` y `metodo_pago`. La API .NET ejecuta en transacción SQL el bloqueo de `inventario`, inserción de `venta`, `detalle_venta`, `venta_cupon`, `pago`, `envio`, y actualización de `control_operacion_inventario`, `movimiento_inventario` y `kardex_inventario`.
+2. **Catálogo en Vue:** Consume `GET /api/productos` uniendo `producto`, `categoria`, `marca`, `imagen_producto`, `variante_producto`, `talla`, `color` e `inventario`.
+3. **Checkout transaccional:** Vue envía `id_variante`, `cantidad`, `id_ubicacion`, `id_direccion`, `codigo_cupon` y `metodo_pago`. La API .NET ejecuta en transacción SQL el bloqueo de `inventario`, inserción de `venta`, `detalle_venta`, `venta_cupon`, `pago`, `envio`, y actualización de `control_operacion_inventario`, `movimiento_inventario` y `kardex_inventario`.

@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#414b38" />
+    <meta name="description" content="Explora la colección de conjuntos y pijamas LE-FIL." />
+    <title>Catálogo · LE-FIL</title>
+    <style>
+      :root {
+        --olive: #414b38;
+        --dark: #252c22;
+        --sand: #e5d8c5;
+        --ivory: #f6f4ee;
+        --sage: #a7aa98;
+        --serif: "Cormorant Garamond", Georgia, serif;
+        --sans: "Manrope", "Avenir Next", Avenir, Arial, sans-serif;
+        color: var(--dark);
+        background: var(--ivory);
+        font-family: var(--sans);
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+      }
+
+      *,
+      *::before,
+      *::after { box-sizing: border-box; }
+
+      html { scroll-behavior: smooth; }
+      body { margin: 0; min-width: 320px; background: var(--ivory); color: var(--dark); }
+      a { color: inherit; text-decoration: none; }
+      button, input { font: inherit; }
+      button { cursor: pointer; }
+      :focus-visible { outline: 2px solid var(--olive); outline-offset: 3px; }
+      ::selection { color: var(--ivory); background: var(--olive); }
+
+      .announcement { padding: 10px 16px; color: var(--ivory); background: var(--olive); text-align: center; font-size: 11px; letter-spacing: 2px; }
+      .shell { width: min(1280px, calc(100% - 64px)); margin-inline: auto; }
+      .site-header { position: relative; min-height: 88px; display: flex; align-items: center; justify-content: space-between; gap: 28px; border-bottom: 1px solid var(--sage); }
+      .brand { display: block; width: 176px; flex: 0 0 auto; }
+      .brand svg { display: block; width: 100%; height: auto; }
+      .nav { display: flex; align-items: center; gap: clamp(16px, 2.7vw, 38px); font-size: 13px; }
+      .nav a { padding-block: 10px; }
+      .nav a[aria-current="page"] { color: var(--olive); text-decoration: underline; text-decoration-color: var(--sage); text-underline-offset: 7px; }
+      .header-cta { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0 17px; color: var(--ivory); background: var(--olive); font-size: 12px; font-weight: 700; }
+      .menu-toggle { display: none; width: 44px; height: 44px; border: 1px solid var(--olive); color: var(--olive); background: transparent; font-size: 20px; }
+
+      main { padding-block: clamp(42px, 7vw, 82px) 76px; }
+      .catalog-intro { display: flex; justify-content: space-between; align-items: end; gap: 30px; margin-bottom: 32px; }
+      .eyebrow { margin: 0 0 12px; color: var(--olive); font-size: 11px; font-weight: 800; letter-spacing: 2.5px; }
+      h1, h2, h3 { font-family: var(--serif); }
+      h1 { max-width: 13ch; margin: 0; font-size: clamp(42px, 6vw, 72px); font-weight: 500; line-height: .98; letter-spacing: -2px; }
+      .intro-copy { max-width: 430px; margin: 15px 0 0; color: #52594c; font-size: 15px; line-height: 1.7; }
+      .catalog-note { flex: 0 0 auto; margin: 0 0 4px; color: #62675d; font-size: 12px; }
+
+      .catalog-tools { display: grid; grid-template-columns: minmax(230px, 1fr) auto; align-items: center; gap: 18px 24px; padding-block: 18px; border-top: 1px solid var(--sage); border-bottom: 1px solid var(--sage); }
+      .search-wrap { position: relative; max-width: 410px; }
+      .search-wrap svg { position: absolute; top: 50%; left: 14px; width: 18px; height: 18px; transform: translateY(-50%); fill: none; stroke: currentColor; stroke-width: 1.7; pointer-events: none; }
+      .search { width: 100%; min-height: 48px; padding: 0 14px 0 43px; border: 1px solid var(--sage); border-radius: 0; color: var(--dark); background: transparent; }
+      .search::placeholder { color: #62675d; }
+      .filters { display: flex; flex-wrap: wrap; justify-content: end; gap: 8px; }
+      .filter { min-height: 44px; padding: 0 16px; border: 1px solid var(--sage); color: var(--olive); background: transparent; font-size: 12px; }
+      .filter[aria-pressed="true"] { border-color: var(--olive); color: var(--ivory); background: var(--olive); }
+      .results-line { min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 12px; color: #62675d; font-size: 12px; }
+      .results-count { margin: 0; }
+      .results-hint { margin: 0; }
+
+      .product-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 34px 18px; }
+      .product-card { min-width: 0; }
+      .product-art { position: relative; aspect-ratio: 4 / 4.7; display: grid; place-items: center; overflow: hidden; background: var(--sand); }
+      .product-art svg { width: min(78%, 245px); height: 82%; filter: drop-shadow(5px 9px 6px rgb(37 44 34 / 10%)); }
+      .product-art .stitch { fill: none; stroke: var(--dark); stroke-width: 2.4; stroke-dasharray: 5 7; opacity: .8; }
+      .availability { position: absolute; top: 12px; left: 12px; padding: 7px 9px; color: var(--dark); background: var(--ivory); font-size: 10px; letter-spacing: .5px; }
+      .product-meta { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-top: 13px; }
+      .product-category { margin: 0; color: #62675d; font-size: 10px; letter-spacing: 1.2px; text-transform: uppercase; }
+      .product-price { flex: 0 0 auto; margin: 0; color: var(--dark); font-size: 13px; font-weight: 800; }
+      .product-card h2 { margin: 5px 0 0; font-family: var(--sans); font-size: 15px; font-weight: 700; letter-spacing: 0; }
+      .product-color { margin: 4px 0 0; color: #62675d; font-size: 12px; }
+
+      .empty-state { padding: 52px 20px; border: 1px solid var(--sage); text-align: center; }
+      .empty-state[hidden] { display: none; }
+      .empty-state h2 { margin: 0; font-size: 30px; font-weight: 500; }
+      .empty-state p { margin: 10px 0 18px; color: #62675d; font-size: 14px; }
+      .reset-button { min-height: 44px; padding: 0 16px; border: 1px solid var(--olive); color: var(--olive); background: transparent; font-size: 12px; font-weight: 700; }
+
+      .site-footer { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 28px max(32px, calc((100vw - 1280px) / 2)); color: var(--ivory); background: var(--dark); }
+      .footer-brand { width: 150px; flex: 0 0 auto; }
+      .footer-brand svg { display: block; width: 100%; height: auto; }
+      .footer-copy { margin: 0; color: #dedbd2; font-size: 12px; }
+      .footer-link { font-size: 12px; text-decoration: underline; text-decoration-color: var(--sand); text-underline-offset: 5px; }
+
+      @media (max-width: 980px) {
+        .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .catalog-note { display: none; }
+        .catalog-intro { display: block; }
+      }
+      @media (max-width: 760px) {
+        .shell { width: min(100% - 36px, 620px); }
+        .site-header { min-height: 72px; gap: 12px; }
+        .brand { width: 140px; }
+        .menu-toggle { display: inline-grid; place-items: center; margin-left: auto; }
+        .header-cta { min-height: 42px; padding-inline: 12px; font-size: 11px; }
+        .nav { display: none; }
+        .nav.is-open { position: absolute; z-index: 5; top: calc(100% + 1px); right: 0; left: 0; display: grid; gap: 0; padding: 10px 18px; border: 1px solid var(--sage); background: var(--ivory); box-shadow: 0 12px 24px rgb(37 44 34 / 12%); }
+        .nav.is-open a { padding: 13px 0; border-bottom: 1px solid rgb(167 170 152 / 45%); }
+        .nav.is-open a:last-child { border-bottom: 0; }
+        main { padding-block: 48px 56px; }
+        .catalog-intro { margin-bottom: 25px; }
+        h1 { max-width: 11ch; font-size: clamp(42px, 12vw, 60px); }
+        .intro-copy { max-width: 42ch; font-size: 14px; }
+        .catalog-tools { grid-template-columns: 1fr; gap: 14px; padding-block: 14px; }
+        .search-wrap { max-width: none; }
+        .filters { justify-content: start; }
+        .filter { flex: 1 1 auto; padding-inline: 12px; }
+        .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 25px 12px; }
+        .product-art { aspect-ratio: 4 / 4.5; }
+        .availability { top: 8px; left: 8px; padding: 6px 7px; font-size: 9px; }
+        .product-meta { align-items: start; flex-direction: column; gap: 4px; }
+        .site-footer { align-items: start; flex-direction: column; padding: 26px 18px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="announcement">LE-FIL · COMODIDAD QUE VA CONTIGO</div>
+    <header class="site-header shell">
+      <a class="brand" href="preview.html" aria-label="LE-FIL, volver al inicio">
+        <svg viewBox="0 0 320 170" role="img" aria-label="LE-FIL — Diseño y confort" xmlns="http://www.w3.org/2000/svg">
+          <g fill="none" stroke="#414b38" stroke-width="3" stroke-linecap="round">
+            <path d="M139 71 C109 39 161 16 177 41 S148 81 164 51 S211 57 180 81"/><path d="M180 81 Q160 94 140 80"/><path d="M188 22 L147 77" stroke-width="2"/><ellipse cx="185" cy="26" rx="2" ry="5" transform="rotate(37 185 26)"/>
+          </g>
+          <text x="160" y="125" fill="#414b38" stroke="none" font-size="38" font-family="Georgia,serif" letter-spacing="6" text-anchor="middle">LE-FIL</text>
+          <text x="160" y="148" fill="#414b38" stroke="none" font-size="9" letter-spacing="3" text-anchor="middle">DISEÑO &amp; CONFORT</text>
+        </svg>
+      </a>
+      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Abrir navegación" aria-controls="primaryNav" aria-expanded="false">☰</button>
+      <nav class="nav" id="primaryNav" aria-label="Navegación principal">
+        <a href="preview.html">Inicio</a>
+        <a href="catalogo.html" aria-current="page">Colección</a>
+        <a href="preview.html#servicios">Servicios</a>
+        <a href="preview.html#nosotros">Nosotros</a>
+      </nav>
+      <a class="header-cta" href="preview.html#servicios">Servicios del taller</a>
+    </header>
+
+    <main class="shell">
+      <section class="catalog-intro" aria-labelledby="catalog-title">
+        <div>
+          <p class="eyebrow">COLECCIÓN LE-FIL</p>
+          <h1 id="catalog-title">Prendas para vivir a tu ritmo.</h1>
+          <p class="intro-copy">Encuentra conjuntos y pijamas cómodos, con detalles cuidados para acompañarte en casa y fuera de ella.</p>
+        </div>
+        <p class="catalog-note">Colección ilustrativa · consulta disponibilidad en el taller</p>
+      </section>
+
+      <section aria-label="Buscar y filtrar prendas">
+        <div class="catalog-tools">
+          <label class="search-wrap">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg>
+            <input class="search" id="productSearch" type="search" placeholder="Buscar una prenda…" autocomplete="off" aria-label="Buscar por nombre, categoría o color" />
+          </label>
+          <div class="filters" role="group" aria-label="Filtrar por categoría">
+            <button class="filter" type="button" data-filter="Todos" aria-pressed="true">Todas las prendas</button>
+            <button class="filter" type="button" data-filter="Conjuntos" aria-pressed="false">Conjuntos</button>
+            <button class="filter" type="button" data-filter="Pijamas" aria-pressed="false">Pijamas</button>
+          </div>
+        </div>
+        <div class="results-line">
+          <p class="results-count" id="resultsCount" role="status" aria-live="polite"></p>
+          <p class="results-hint">Precios y prendas de muestra</p>
+        </div>
+        <div class="product-grid" id="productGrid" aria-label="Productos"></div>
+        <div class="empty-state" id="emptyState" hidden>
+          <h2>No encontramos prendas</h2>
+          <p>Prueba con otro nombre o revisa todas las categorías.</p>
+          <button class="reset-button" id="resetFilters" type="button">Limpiar búsqueda y filtros</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <a class="footer-brand" href="preview.html" aria-label="LE-FIL, volver al inicio">
+        <svg viewBox="0 0 320 170" role="img" aria-label="LE-FIL — Diseño y confort" xmlns="http://www.w3.org/2000/svg">
+          <g fill="none" stroke="#e5d8c5" stroke-width="3" stroke-linecap="round">
+            <path d="M139 71 C109 39 161 16 177 41 S148 81 164 51 S211 57 180 81"/><path d="M180 81 Q160 94 140 80"/><path d="M188 22 L147 77" stroke-width="2"/><ellipse cx="185" cy="26" rx="2" ry="5" transform="rotate(37 185 26)"/>
+          </g>
+          <text x="160" y="125" fill="#e5d8c5" stroke="none" font-size="38" font-family="Georgia,serif" letter-spacing="6" text-anchor="middle">LE-FIL</text>
+          <text x="160" y="148" fill="#e5d8c5" stroke="none" font-size="9" letter-spacing="3" text-anchor="middle">DISEÑO &amp; CONFORT</text>
+        </svg>
+      </a>
+      <p class="footer-copy">Tu comodidad. Tu estilo.</p>
+      <a class="footer-link" href="preview.html">Volver a LE-FIL</a>
+    </footer>
+
+    <script>
+      const products = [
+        { name: "Conjunto Brisa", category: "Conjuntos", color: "Arena", price: 320, fabric: "#c6aa84", background: "#e7dccb" },
+        { name: "Conjunto Olivo", category: "Conjuntos", color: "Oliva", price: 350, fabric: "#667254", background: "#d4d8c8" },
+        { name: "Conjunto Nube", category: "Conjuntos", color: "Marfil", price: 310, fabric: "#f6f4ee", background: "#d8d9d0" },
+        { name: "Pijama Lino", category: "Pijamas", color: "Salvia", price: 290, fabric: "#a7aa98", background: "#e3ded1" },
+        { name: "Pijama Noche", category: "Pijamas", color: "Oliva profundo", price: 340, fabric: "#384137", background: "#d0d2c8" },
+        { name: "Pijama Serena", category: "Pijamas", color: "Rosa arena", price: 330, fabric: "#c89c8b", background: "#e8dbce" },
+        { name: "Conjunto Alba", category: "Conjuntos", color: "Marfil y oliva", price: 365, fabric: "#e8e2d5", background: "#d9d9cf" },
+        { name: "Pijama Calma", category: "Pijamas", color: "Grafito", price: 345, fabric: "#555b52", background: "#e4ddd0" }
+      ];
+
+      let selectedCategory = "Todos";
+      const grid = document.getElementById("productGrid");
+      const search = document.getElementById("productSearch");
+      const count = document.getElementById("resultsCount");
+      const emptyState = document.getElementById("emptyState");
+      const filterButtons = [...document.querySelectorAll("[data-filter]")];
+
+      function garmentIllustration(product) {
+        return `<svg viewBox="0 0 260 300" role="img" aria-label="Ilustración de ${product.name}, color ${product.color}" focusable="false">
+          <path d="M81 33 116 20l14 12 14-12 35 13 43 44-24 25-24-21v111H86V81L62 102 38 77z" fill="${product.fabric}" stroke="#414b38" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M116 20c3 20 8 33 14 33s11-13 14-33M86 81v111m112-111v111" fill="none" stroke="#414b38" stroke-width="2"/>
+          <path d="M96 205h68l12 75h-31l-15-53-15 53H84z" fill="${product.fabric}" stroke="#414b38" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M96 216h68m-34 0v11" fill="none" stroke="#414b38" stroke-width="2"/>
+          <path class="stitch" d="M101 120h58"/>
+        </svg>`;
+      }
+
+      function renderProducts() {
+        const query = search.value.trim().toLocaleLowerCase("es");
+        const visibleProducts = products.filter((product) => {
+          const matchesCategory = selectedCategory === "Todos" || product.category === selectedCategory;
+          const searchableText = `${product.name} ${product.category} ${product.color}`.toLocaleLowerCase("es");
+          return matchesCategory && searchableText.includes(query);
+        });
+
+        grid.innerHTML = visibleProducts.map((product) => `
+          <article class="product-card">
+            <div class="product-art" style="background:${product.background}">
+              ${garmentIllustration(product)}
+              <span class="availability">Disponible</span>
+            </div>
+            <div class="product-meta"><p class="product-category">${product.category}</p><p class="product-price">Bs ${product.price}</p></div>
+            <h2>${product.name}</h2>
+            <p class="product-color">${product.color}</p>
+          </article>`).join("");
+
+        count.textContent = `${visibleProducts.length} ${visibleProducts.length === 1 ? "prenda" : "prendas"} de muestra`;
+        emptyState.hidden = visibleProducts.length > 0;
+        grid.hidden = visibleProducts.length === 0;
+      }
+
+      filterButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+          selectedCategory = button.dataset.filter;
+          filterButtons.forEach((filterButton) => {
+            filterButton.setAttribute("aria-pressed", String(filterButton === button));
+          });
+          renderProducts();
+        });
+      });
+
+      search.addEventListener("input", renderProducts);
+      document.getElementById("resetFilters").addEventListener("click", () => {
+        selectedCategory = "Todos";
+        search.value = "";
+        filterButtons.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.filter === "Todos")));
+        renderProducts();
+        search.focus();
+      });
+
+      const menuToggle = document.getElementById("menuToggle");
+      const primaryNav = document.getElementById("primaryNav");
+      menuToggle.addEventListener("click", () => {
+        const isExpanded = menuToggle.getAttribute("aria-expanded") === "true";
+        menuToggle.setAttribute("aria-expanded", String(!isExpanded));
+        menuToggle.setAttribute("aria-label", isExpanded ? "Abrir navegación" : "Cerrar navegación");
+        primaryNav.classList.toggle("is-open", !isExpanded);
+      });
+
+      renderProducts();
+    </script>
+  </body>
+</html>

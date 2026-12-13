@@ -1,0 +1,81 @@
+:root {
+  /* Identidad LE-FIL: oliva, tonos de lino y marfil */
+  --lf-olive: #414b38;
+  --lf-dark: #252c22;
+  --lf-sand: #e5d8c5;
+  --lf-ivory: #f6f4ee;
+  --lf-sage: #a7aa98;
+
+  /* Alias legibles para la vista previa */
+  --olive: var(--lf-olive);
+  --dark: var(--lf-dark);
+  --sand: var(--lf-sand);
+  --ivory: var(--lf-ivory);
+  --sage: var(--lf-sage);
+
+  --lf-display: "Cormorant Garamond", Georgia, serif;
+  --lf-interface: "Manrope", "Avenir Next", Avenir, Arial, sans-serif;
+  --lf-text-small: 0.875rem;
+  --lf-text-base: 1rem;
+  --lf-title: clamp(2.625rem, 5.5vw, 5.25rem);
+  --lf-section-title: clamp(1.75rem, 4vw, 2.8125rem);
+  --lf-space-1: 0.25rem;
+  --lf-space-2: 0.5rem;
+  --lf-space-3: 0.75rem;
+  --lf-space-4: 1rem;
+  --lf-space-6: 1.5rem;
+  --lf-space-8: 2rem;
+  --lf-space-12: 3rem;
+  --lf-space-16: 4rem;
+  --lf-focus: 0 0 0 3px rgb(65 75 56 / 35%);
+  --lf-motion: 180ms ease;
+
+  color: var(--lf-dark);
+  background: var(--lf-ivory);
+  font-family: var(--lf-interface);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-width: 320px;
+  background: var(--lf-ivory);
+  color: var(--lf-dark);
+  font-family: var(--lf-interface);
+}
+
+h1,
+h2,
+h3 { font-family: var(--lf-display); }
+
+button,
+input,
+select,
+textarea { font: inherit; }
+
+:focus-visible {
+  outline: 2px solid var(--lf-olive);
+  outline-offset: 3px;
+  box-shadow: var(--lf-focus);
+}
+
+::selection {
+  color: var(--lf-ivory);
+  background: var(--lf-olive);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

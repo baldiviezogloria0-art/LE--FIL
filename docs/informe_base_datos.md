@@ -82,7 +82,7 @@ En tiendas de ropa, **el producto general no tiene stock ni SKU propio**: lo que
     - *Relación:* **1:N** con `producto`.
 11. **`marca`**: Marca comercial de la prenda (ej. *Marca propia LE FIL*).
     - *Relación:* **1:N** con `producto`.
-12. **`talla`**: Catálogo ordenado de tallas (`codigo` como `XS`, `S`, `M`, `L`, `XL` y `orden_visual` para ordenarlas correctamente en React).
+12. **`talla`**: Catálogo ordenado de tallas (`codigo` como `XS`, `S`, `M`, `L`, `XL` y `orden_visual` para ordenarlas correctamente en Vue).
     - *Relación:* **1:N** con `variante_producto`.
 13. **`color`**: Catálogo de colores (`nombre` único y `codigo_hex` formato `#RRGGBB` para mostrar muestras de color en la web).
     - *Relación:* **1:N** con `variante_producto`.
