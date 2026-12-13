@@ -14,27 +14,24 @@ namespace LEFil.Api.Controllers;
 [RequierePermiso("catalogo.editar")]
 public class CategoriasAdminController : ControllerBase
 {
-    private readonly LeFilDbContext _db;
+    private readonly ICategoriaService _categoriaService;
 
-    public CategoriasAdminController(LeFilDbContext db)
+    public CategoriasAdminController(ICategoriaService categoriaService)
     {
-        _db = db;
+        _categoriaService = categoriaService;
     }
 
     [HttpGet]
     public async Task<IActionResult> GetAll(CancellationToken cancellationToken)
     {
-        var categorias = await _db.Categorias.AsNoTracking()
-            .OrderBy(x => x.Nombre)
-            .ToListAsync(cancellationToken);
-
+        var categorias = await _categoriaService.ObtenerTodasAsync(cancellationToken);
         return Ok(categorias);
     }
 
     [HttpGet("{id:long}")]
     public async Task<IActionResult> GetById(long id, CancellationToken cancellationToken)
     {
-        var categoria = await _db.Categorias.AsNoTracking().SingleOrDefaultAsync(x => x.IdCategoria == id, cancellationToken);
+        var categoria = await _categoriaService.ObtenerPorIdAsync(id, cancellationToken);
         if (categoria == null)
         {
             return NotFound(new { mensaje = "No se encontró la categoría." });
@@ -46,87 +43,56 @@ public class CategoriasAdminController : ControllerBase
     [HttpPost]
     public async Task<IActionResult> Create(CategoriaRequest request, CancellationToken cancellationToken)
     {
-        var nombre = request.Nombre.Trim();
-        var existe = await _db.Categorias.AnyAsync(x => x.Nombre.ToLower() == nombre.ToLower(), cancellationToken);
-        if (existe)
+        var resultado = await _categoriaService.CrearAsync(request, cancellationToken);
+
+        if (!resultado.Exito)
         {
-            return Conflict(new { mensaje = "Ya existe una categoría con ese nombre." });
+            return resultado.Conflicto
+                ? Conflict(new { mensaje = resultado.Mensaje })
+                : BadRequest(new { mensaje = resultado.Mensaje });
         }
 
-        var categoria = new Categoria
-        {
-            Nombre = nombre,
-            Descripcion = string.IsNullOrWhiteSpace(request.Descripcion) ? null : request.Descripcion.Trim(),
-            Estado = request.Estado
-        };
-
-        _db.Categorias.Add(categoria);
-
-        try
-        {
-            await _db.SaveChangesAsync(cancellationToken);
-        }
-        catch (DbUpdateException)
-        {
-            return Conflict(new { mensaje = "No se pudo guardar la categoría." });
-        }
-
-        return CreatedAtAction(nameof(GetById), new { id = categoria.IdCategoria }, categoria);
+        return CreatedAtAction(nameof(GetById), new { id = resultado.Dato!.IdCategoria }, resultado.Dato);
     }
 
     [HttpPut("{id:long}")]
     public async Task<IActionResult> Update(long id, CategoriaRequest request, CancellationToken cancellationToken)
     {
-        var categoria = await _db.Categorias.SingleOrDefaultAsync(x => x.IdCategoria == id, cancellationToken);
-        if (categoria == null)
+        var resultado = await _categoriaService.ActualizarAsync(id, request, cancellationToken);
+
+        if (resultado.Exito)
         {
-            return NotFound(new { mensaje = "No se encontró la categoría." });
+            return NoContent();
         }
 
-        var nombre = request.Nombre.Trim();
-        var duplicada = await _db.Categorias.AnyAsync(x => x.Nombre.ToLower() == nombre.ToLower() && x.IdCategoria != id, cancellationToken);
-        if (duplicada)
+        if (resultado.NoEncontrado)
         {
-            return Conflict(new { mensaje = "Ya existe otra categoría con ese nombre." });
+            return NotFound(new { mensaje = resultado.Mensaje });
         }
 
-        categoria.Nombre = nombre;
-        categoria.Descripcion = string.IsNullOrWhiteSpace(request.Descripcion) ? null : request.Descripcion.Trim();
-        categoria.Estado = request.Estado;
-
-        try
-        {
-            await _db.SaveChangesAsync(cancellationToken);
-        }
-        catch (DbUpdateException)
-        {
-            return Conflict(new { mensaje = "No se pudo actualizar la categoría." });
-        }
-
-        return NoContent();
+        return resultado.Conflicto
+            ? Conflict(new { mensaje = resultado.Mensaje })
+            : BadRequest(new { mensaje = resultado.Mensaje });
     }
 
     [HttpDelete("{id:long}")]
     public async Task<IActionResult> Delete(long id, CancellationToken cancellationToken)
     {
-        var categoria = await _db.Categorias.SingleOrDefaultAsync(x => x.IdCategoria == id, cancellationToken);
-        if (categoria == null)
+        var resultado = await _categoriaService.EliminarAsync(id, cancellationToken);
+
+        if (resultado.Exito)
         {
-            return NotFound(new { mensaje = "No se encontró la categoría." });
+            return NoContent();
         }
 
-        _db.Categorias.Remove(categoria);
-
-        try
+        if (resultado.NoEncontrado)
         {
-            await _db.SaveChangesAsync(cancellationToken);
-        }
-        catch (DbUpdateException)
-        {
-            return Conflict(new { mensaje = "No se puede eliminar la categoría porque tiene productos asociados." });
+            return NotFound(new { mensaje = resultado.Mensaje });
         }
 
-        return NoContent();
+        return resultado.Conflicto
+            ? Conflict(new { mensaje = resultado.Mensaje })
+            : BadRequest(new { mensaje = resultado.Mensaje });
     }
 }
 
@@ -136,58 +102,24 @@ public class CategoriasAdminController : ControllerBase
 [RequierePermiso("catalogo.editar")]
 public class ProductosAdminController : ControllerBase
 {
-    private readonly LeFilDbContext _db;
+    private readonly IProductoService _productoService;
 
-    public ProductosAdminController(LeFilDbContext db)
+    public ProductosAdminController(IProductoService productoService)
     {
-        _db = db;
+        _productoService = productoService;
     }
 
     [HttpGet]
     public async Task<IActionResult> GetAll(CancellationToken cancellationToken)
     {
-        var productos = await (from p in _db.Productos.AsNoTracking()
-                               join c in _db.Categorias.AsNoTracking() on p.IdCategoria equals c.IdCategoria
-                               join m in _db.Marcas.AsNoTracking() on p.IdMarca equals m.IdMarca into marcas
-                               from m in marcas.DefaultIfEmpty()
-                               orderby p.Nombre
-                               select new
-                               {
-                                   p.IdProducto,
-                                   p.Nombre,
-                                   p.Descripcion,
-                                   p.PublicoObjetivo,
-                                   p.Estado,
-                                   p.IdCategoria,
-                                   Categoria = c.Nombre,
-                                   p.IdMarca,
-                                   Marca = m != null ? m.Nombre : null
-                               }).Take(200).ToListAsync(cancellationToken);
-
+        var productos = await _productoService.ObtenerTodosAsync(cancellationToken);
         return Ok(productos);
     }
 
     [HttpGet("{id:long}")]
     public async Task<IActionResult> GetById(long id, CancellationToken cancellationToken)
     {
-        var producto = await (from p in _db.Productos.AsNoTracking()
-                              join c in _db.Categorias.AsNoTracking() on p.IdCategoria equals c.IdCategoria
-                              join m in _db.Marcas.AsNoTracking() on p.IdMarca equals m.IdMarca into marcas
-                              from m in marcas.DefaultIfEmpty()
-                              where p.IdProducto == id
-                              select new
-                              {
-                                  p.IdProducto,
-                                  p.Nombre,
-                                  p.Descripcion,
-                                  p.PublicoObjetivo,
-                                  p.Estado,
-                                  p.IdCategoria,
-                                  Categoria = c.Nombre,
-                                  p.IdMarca,
-                                  Marca = m != null ? m.Nombre : null
-                              }).SingleOrDefaultAsync(cancellationToken);
-
+        var producto = await _productoService.ObtenerPorIdAsync(id, cancellationToken);
         if (producto == null)
         {
             return NotFound(new { mensaje = "No se encontró el producto." });
@@ -199,122 +131,76 @@ public class ProductosAdminController : ControllerBase
     [HttpPost]
     public async Task<IActionResult> Create(ProductoRequest request, CancellationToken cancellationToken)
     {
-        var validacion = await ValidarProductoAsync(request, cancellationToken);
-        if (validacion != null)
+        var resultado = await _productoService.CrearAsync(request, cancellationToken);
+
+        if (!resultado.Exito)
         {
-            return BadRequest(new { mensaje = validacion });
+            return resultado.Conflicto
+                ? Conflict(new { mensaje = resultado.Mensaje })
+                : BadRequest(new { mensaje = resultado.Mensaje });
         }
 
-        var producto = new Producto
-        {
-            IdCategoria = request.IdCategoria,
-            IdMarca = request.IdMarca,
-            Nombre = request.Nombre.Trim(),
-            Descripcion = string.IsNullOrWhiteSpace(request.Descripcion) ? null : request.Descripcion.Trim(),
-            PublicoObjetivo = request.PublicoObjetivo,
-            Estado = request.Estado
-        };
-
-        _db.Productos.Add(producto);
-
-        try
-        {
-            await _db.SaveChangesAsync(cancellationToken);
-        }
-        catch (DbUpdateException)
-        {
-            return Conflict(new { mensaje = "No se pudo guardar el producto. Revisa los datos." });
-        }
-
-        return CreatedAtAction(nameof(GetById), new { id = producto.IdProducto }, producto);
+        return CreatedAtAction(nameof(GetById), new { id = resultado.Dato!.IdProducto }, resultado.Dato);
     }
 
     [HttpPut("{id:long}")]
     public async Task<IActionResult> Update(long id, ProductoRequest request, CancellationToken cancellationToken)
     {
-        var producto = await _db.Productos.SingleOrDefaultAsync(x => x.IdProducto == id, cancellationToken);
-        if (producto == null)
+        var resultado = await _productoService.ActualizarAsync(id, request, cancellationToken);
+
+        if (resultado.Exito)
         {
-            return NotFound(new { mensaje = "No se encontró el producto." });
+            return NoContent();
         }
 
-        var validacion = await ValidarProductoAsync(request, cancellationToken);
-        if (validacion != null)
+        if (resultado.NoEncontrado)
         {
-            return BadRequest(new { mensaje = validacion });
+            return NotFound(new { mensaje = resultado.Mensaje });
         }
 
-        producto.IdCategoria = request.IdCategoria;
-        producto.IdMarca = request.IdMarca;
-        producto.Nombre = request.Nombre.Trim();
-        producto.Descripcion = string.IsNullOrWhiteSpace(request.Descripcion) ? null : request.Descripcion.Trim();
-        producto.PublicoObjetivo = request.PublicoObjetivo;
-        producto.Estado = request.Estado;
-
-        try
-        {
-            await _db.SaveChangesAsync(cancellationToken);
-        }
-        catch (DbUpdateException)
-        {
-            return Conflict(new { mensaje = "No se pudo actualizar el producto. Revisa los datos." });
-        }
-
-        return NoContent();
+        return resultado.Conflicto
+            ? Conflict(new { mensaje = resultado.Mensaje })
+            : BadRequest(new { mensaje = resultado.Mensaje });
     }
 
     [HttpPut("{id:long}/estado")]
     public async Task<IActionResult> CambiarEstado(long id, CambiarEstadoProductoRequest request, CancellationToken cancellationToken)
     {
-        var producto = await _db.Productos.SingleOrDefaultAsync(x => x.IdProducto == id, cancellationToken);
-        if (producto == null)
+        var resultado = await _productoService.CambiarEstadoAsync(id, request, cancellationToken);
+
+        if (resultado.Exito)
         {
-            return NotFound(new { mensaje = "No se encontró el producto." });
+            return NoContent();
         }
 
-        producto.Estado = request.Estado;
-        await _db.SaveChangesAsync(cancellationToken);
-        return NoContent();
+        if (resultado.NoEncontrado)
+        {
+            return NotFound(new { mensaje = resultado.Mensaje });
+        }
+
+        return resultado.Conflicto
+            ? Conflict(new { mensaje = resultado.Mensaje })
+            : BadRequest(new { mensaje = resultado.Mensaje });
     }
 
     [HttpDelete("{id:long}")]
     public async Task<IActionResult> Delete(long id, CancellationToken cancellationToken)
     {
-        var producto = await _db.Productos.SingleOrDefaultAsync(x => x.IdProducto == id, cancellationToken);
-        if (producto == null)
+        var resultado = await _productoService.EliminarAsync(id, cancellationToken);
+
+        if (resultado.Exito)
         {
-            return NotFound(new { mensaje = "No se encontró el producto." });
+            return NoContent();
         }
 
-        _db.Productos.Remove(producto);
-
-        try
+        if (resultado.NoEncontrado)
         {
-            await _db.SaveChangesAsync(cancellationToken);
-        }
-        catch (DbUpdateException)
-        {
-            return Conflict(new { mensaje = "No se puede eliminar el producto porque tiene variantes u otros registros asociados." });
+            return NotFound(new { mensaje = resultado.Mensaje });
         }
 
-        return NoContent();
-    }
-
-    private async Task<string?> ValidarProductoAsync(ProductoRequest request, CancellationToken cancellationToken)
-    {
-        var categoriaExiste = await _db.Categorias.AnyAsync(x => x.IdCategoria == request.IdCategoria, cancellationToken);
-        if (!categoriaExiste)
-        {
-            return "La categoría seleccionada no existe.";
-        }
-
-        var marcaExiste = await _db.Marcas.AnyAsync(x => x.IdMarca == request.IdMarca, cancellationToken);
-        if (!marcaExiste)
-        {
-            return "La marca seleccionada no existe.";
-        }
-
-        return null;
+        return resultado.Conflicto
+            ? Conflict(new { mensaje = resultado.Mensaje })
+            : BadRequest(new { mensaje = resultado.Mensaje });
     }
 }
 
