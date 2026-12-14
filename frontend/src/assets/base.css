@@ -1,0 +1,7 @@
+body { margin: 0; font-family: system-ui, sans-serif; color: #232128; background: #faf9f7; }
+header, main { padding: 1.25rem clamp(1rem, 5vw, 4rem); }
+header { border-bottom: 1px solid #dedbd7; background: white; }
+.marca { display: inline-block; margin-bottom: 1rem; font-weight: 700; letter-spacing: .14em; }
+nav { display: flex; flex-wrap: wrap; gap: .65rem 1.2rem; }
+a { color: #553e70; }
+nav a.router-link-exact-active { color: #232128; font-weight: 700; }
