@@ -20,7 +20,7 @@ public class LoginRequest
 
 public record AuthResponse(long IdUsuario, string Nombre, string Rol, string Token);
 public record VentaDetalleRequest(long IdVariante, int Cantidad);
-public record CrearVentaRequest(long IdCliente, long IdUbicacion, MetodoPago MetodoPago, List<VentaDetalleRequest> Detalles, long? IdDireccion = null, string? CodigoCupon = null);
+public record CrearVentaRequest(long IdCliente, long IdUbicacion, MetodoPago MetodoPago, List<VentaDetalleRequest> Detalles, long? IdDireccion = null, string? CodigoCupon = null, long? IdReserva = null);
 public record CompraDetalleRequest(long IdVariante, int Cantidad, decimal CostoUnitario);
 public record CrearCompraRequest(long IdProveedor, long IdUbicacion, string? NumeroComprobante, List<CompraDetalleRequest> Detalles);
 
@@ -35,6 +35,9 @@ public class ActualizarPerfilRequest
 }
 
 public record AjusteInventarioRequest(long IdVariante, long IdUbicacion, TipoMovimiento Tipo, int Cantidad, string? Motivo);
+public record ReservaDetalleRequest(long IdVariante, int Cantidad);
+public record ReservaRequest(long IdCliente, DateTimeOffset FechaReserva, DateTimeOffset FechaVencimiento, EstadoReserva Estado, List<ReservaDetalleRequest> Detalles, string? Observaciones);
+public record ActualizarPagoRequest(MetodoPago Metodo, EstadoPago Estado, string? Referencia);
 
 public class CrearUsuarioAdminRequest
 {
