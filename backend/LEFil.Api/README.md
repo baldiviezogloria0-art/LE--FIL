@@ -35,5 +35,7 @@ Para probar rutas protegidas en Swagger, inicia sesión, copia el token y pégal
 
 Los cupones se aplican al registrar una venta. Esta versión no manda correos.
 
+Los contratos añadidos para reservas, pagos, consultas de inventario e informes están documentados en [docs/backend_operaciones.md](../../docs/backend_operaciones.md).
+
 
 
