@@ -67,6 +67,8 @@
 
       .product-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 34px 18px; }
       .product-card { min-width: 0; }
+      .product-link { display: block; }
+      .product-link:focus-visible { outline-offset: 5px; }
       .product-art { position: relative; aspect-ratio: 4 / 4.7; display: grid; place-items: center; overflow: hidden; background: var(--sand); }
       .product-art svg { width: min(78%, 245px); height: 82%; filter: drop-shadow(5px 9px 6px rgb(37 44 34 / 10%)); }
       .product-art .stitch { fill: none; stroke: var(--dark); stroke-width: 2.4; stroke-dasharray: 5 7; opacity: .8; }
@@ -76,6 +78,7 @@
       .product-price { flex: 0 0 auto; margin: 0; color: var(--dark); font-size: 13px; font-weight: 800; }
       .product-card h2 { margin: 5px 0 0; font-family: var(--sans); font-size: 15px; font-weight: 700; letter-spacing: 0; }
       .product-color { margin: 4px 0 0; color: #62675d; font-size: 12px; }
+      .detail-link { min-height: 44px; display: inline-flex; align-items: center; gap: 9px; margin-top: 8px; color: var(--olive); font-size: 12px; font-weight: 800; text-decoration: underline; text-underline-offset: 4px; }
 
       .empty-state { padding: 52px 20px; border: 1px solid var(--sage); text-align: center; }
       .empty-state[hidden] { display: none; }
@@ -96,10 +99,10 @@
       }
       @media (max-width: 760px) {
         .shell { width: min(100% - 36px, 620px); }
-        .site-header { min-height: 72px; gap: 12px; }
+        .site-header { min-height: 72px; gap: 12px; flex-wrap: wrap; padding-block: 8px; }
         .brand { width: 140px; }
         .menu-toggle { display: inline-grid; place-items: center; margin-left: auto; }
-        .header-cta { min-height: 42px; padding-inline: 12px; font-size: 11px; }
+        .header-cta { min-height: 42px; flex: 1 0 100%; padding-inline: 12px; font-size: 11px; }
         .nav { display: none; }
         .nav.is-open { position: absolute; z-index: 5; top: calc(100% + 1px); right: 0; left: 0; display: grid; gap: 0; padding: 10px 18px; border: 1px solid var(--sage); background: var(--ivory); box-shadow: 0 12px 24px rgb(37 44 34 / 12%); }
         .nav.is-open a { padding: 13px 0; border-bottom: 1px solid rgb(167 170 152 / 45%); }
@@ -169,7 +172,7 @@
         </div>
         <div class="results-line">
           <p class="results-count" id="resultsCount" role="status" aria-live="polite"></p>
-          <p class="results-hint">Precios y prendas de muestra</p>
+          <p class="results-hint">Prendas, precios y disponibilidad de muestra</p>
         </div>
         <div class="product-grid" id="productGrid" aria-label="Productos"></div>
         <div class="empty-state" id="emptyState" hidden>
@@ -233,13 +236,16 @@
 
         grid.innerHTML = visibleProducts.map((product) => `
           <article class="product-card">
-            <div class="product-art" style="background:${product.background}">
-              ${garmentIllustration(product)}
-              <span class="availability">Disponible</span>
-            </div>
-            <div class="product-meta"><p class="product-category">${product.category}</p><p class="product-price">Bs ${product.price}</p></div>
-            <h2>${product.name}</h2>
-            <p class="product-color">${product.color}</p>
+            <a class="product-link" href="detalle-producto.html?prenda=${encodeURIComponent(product.name)}" aria-label="Ver detalle de ${product.name}">
+              <div class="product-art" style="background:${product.background}">
+                ${garmentIllustration(product)}
+                <span class="availability">Muestra</span>
+              </div>
+              <div class="product-meta"><p class="product-category">${product.category}</p><p class="product-price">Bs ${product.price}</p></div>
+              <h2>${product.name}</h2>
+              <p class="product-color">${product.color}</p>
+            </a>
+            <a class="detail-link" href="detalle-producto.html?prenda=${encodeURIComponent(product.name)}">Ver detalle <span aria-hidden="true">→</span></a>
           </article>`).join("");
 
         count.textContent = `${visibleProducts.length} ${visibleProducts.length === 1 ? "prenda" : "prendas"} de muestra`;
