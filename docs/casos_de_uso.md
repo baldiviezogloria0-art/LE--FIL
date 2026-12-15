@@ -446,12 +446,11 @@ en la base de datos actual.
 
 ## 7. Diagrama de casos de uso
 
-El diagrama UML representa los actores y su relación
-con las funcionalidades principales de LE-FIL.
+El diagrama UML representa los actores y las funcionalidades principales del sistema LE-FIL.
 
-Archivo previsto:
+![Diagrama de casos de uso LE-FIL](diagrmas/casos_de_uso.png)
 
-diagramas/casos_de_uso.drawio
+[Descargar archivo editable Draw.io](diagrmas/casos_de_uso.drawio)
 
 ## 8. Documentación relacionada
 
