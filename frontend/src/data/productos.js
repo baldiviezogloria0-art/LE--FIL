@@ -1,0 +1,10 @@
+export const productos = [
+  { id: 1, name: 'Conjunto Brisa', category: 'Conjuntos', color: 'Arena', price: 320, fabric: '#c6aa84', background: '#e7dccb', description: 'Una silueta relajada y ligera, pensada para acompañarte con comodidad durante todo el día. Su diseño sencillo deja que los detalles de confección hablen por sí mismos.' },
+  { id: 2, name: 'Conjunto Olivo', category: 'Conjuntos', color: 'Oliva', price: 350, fabric: '#667254', background: '#d4d8c8', description: 'Un conjunto de líneas sencillas en un tono natural, con una propuesta cómoda para descansar o disfrutar momentos tranquilos.' },
+  { id: 3, name: 'Conjunto Nube', category: 'Conjuntos', color: 'Marfil', price: 310, fabric: '#f6f4ee', background: '#d8d9d0', description: 'Una propuesta clara y versátil, con una silueta relajada y detalles sobrios de inspiración artesanal.' },
+  { id: 4, name: 'Pijama Lino', category: 'Pijamas', color: 'Salvia', price: 290, fabric: '#a7aa98', background: '#e3ded1', description: 'Pijama de apariencia ligera en tono salvia, pensada para sumar comodidad a tus momentos de descanso.' },
+  { id: 5, name: 'Pijama Noche', category: 'Pijamas', color: 'Oliva profundo', price: 340, fabric: '#384137', background: '#d0d2c8', description: 'Una opción de descanso en un tono profundo y sobrio, con una ilustración de referencia de su conjunto.' },
+  { id: 6, name: 'Pijama Serena', category: 'Pijamas', color: 'Rosa arena', price: 330, fabric: '#c89c8b', background: '#e8dbce', description: 'Una paleta cálida y suave acompaña esta propuesta de pijama para sentirte cómoda en casa.' },
+  { id: 7, name: 'Conjunto Alba', category: 'Conjuntos', color: 'Marfil y oliva', price: 365, fabric: '#e8e2d5', background: '#d9d9cf', description: 'Conjunto de inspiración natural con tonos claros y acentos oliva, ilustrado como referencia visual.' },
+  { id: 8, name: 'Pijama Calma', category: 'Pijamas', color: 'Grafito', price: 345, fabric: '#555b52', background: '#e4ddd0', description: 'Una propuesta sencilla en tono grafito para una rutina de descanso cómoda y sin complicaciones.' },
+]
