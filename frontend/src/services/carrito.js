@@ -1,11 +1,22 @@
 import { computed, reactive } from 'vue'
 
 const STORAGE_KEY = 'lefil_carrito'
+const MAX_SIN_STOCK_DECLARADO = 999
+
+function esItemValido(item) {
+  return item && typeof item === 'object'
+    && item.idVariante != null
+    && Number.isFinite(Number(item.precio)) && Number(item.precio) >= 0
+    && Number.isInteger(Number(item.cantidad)) && Number(item.cantidad) >= 1
+    && (item.stock == null || (Number.isInteger(Number(item.stock)) && Number(item.stock) >= Number(item.cantidad)))
+}
 
 function cargar() {
   try {
+    if (typeof localStorage === 'undefined') return []
     const raw = localStorage.getItem(STORAGE_KEY)
-    return raw ? JSON.parse(raw) : []
+    const parsed = raw ? JSON.parse(raw) : []
+    return Array.isArray(parsed) ? parsed.filter(esItemValido) : []
   } catch {
     return []
   }
@@ -16,11 +27,25 @@ const state = reactive({
 })
 
 function guardar() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state.items))
+  try {
+    if (typeof localStorage === 'undefined') return false
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state.items))
+    return true
+  } catch {
+    // Keep the in-memory cart usable when storage is disabled or full.
+    return false
+  }
 }
 
 function emitir() {
-  window.dispatchEvent(new Event('lefil-cart-change'))
+  if (typeof window !== 'undefined' && typeof Event !== 'undefined') {
+    window.dispatchEvent(new Event('lefil-cart-change'))
+  }
+}
+
+function resultadoGuardado() {
+  emitir()
+  return { ok: true, persisted: guardar() }
 }
 
 export function usarCarrito() {
@@ -30,49 +55,59 @@ export function usarCarrito() {
 }
 
 export function agregarAlCarrito(item) {
-  const existente = state.items.find((i) => i.idVariante === item.idVariante)
-  const max = Number(item.stock ?? 999)
+  if (!item || item.idVariante == null || !Number.isFinite(Number(item.precio)) || Number(item.precio) < 0) {
+    return { ok: false, reason: 'variante-invalida' }
+  }
+  const stock = item.stock == null ? null : Number(item.stock)
+  if (stock !== null && (!Number.isInteger(stock) || stock <= 0)) {
+    return { ok: false, reason: 'sin-stock' }
+  }
+  const max = stock ?? MAX_SIN_STOCK_DECLARADO
+  const cantidadSolicitada = Math.max(1, Math.floor(Number(item.cantidad) || 1))
+  const existente = state.items.find((i) => String(i.idVariante) === String(item.idVariante))
+
   if (existente) {
-    existente.cantidad = Math.min(existente.cantidad + (item.cantidad || 1), max)
-    existente.stock = item.stock ?? existente.stock
+    existente.stock = stock ?? existente.stock ?? null
+    const maxActual = existente.stock == null ? MAX_SIN_STOCK_DECLARADO : Number(existente.stock)
+    existente.cantidad = Math.min(existente.cantidad + cantidadSolicitada, maxActual)
   } else {
     state.items.push({
       idVariante: item.idVariante,
       idProducto: item.idProducto,
-      nombre: item.nombre,
-      talla: item.talla,
-      color: item.color,
+      nombre: item.nombre || 'Producto LE-FIL',
+      talla: item.talla || '',
+      color: item.color || '',
       colorHex: item.colorHex || null,
       precio: Number(item.precio),
-      cantidad: Math.min(item.cantidad || 1, max),
+      cantidad: Math.min(cantidadSolicitada, max),
       imagen: item.imagen || null,
-      stock: item.stock ?? null,
+      stock,
     })
   }
-  guardar()
-  emitir()
+  return resultadoGuardado()
 }
 
 export function actualizarCantidad(idVariante, cantidad) {
-  const item = state.items.find((i) => i.idVariante === idVariante)
-  if (!item) return
-  const max = Number(item.stock ?? 999)
-  item.cantidad = Math.max(1, Math.min(Number(cantidad) || 1, max))
-  guardar()
-  emitir()
+  const item = state.items.find((i) => String(i.idVariante) === String(idVariante))
+  if (!item) return { ok: false, reason: 'no-encontrado' }
+  const max = item.stock == null ? MAX_SIN_STOCK_DECLARADO : Number(item.stock)
+  if (max <= 0) return { ok: false, reason: 'sin-stock' }
+  const numeric = Number(cantidad)
+  if (!Number.isFinite(numeric)) return { ok: false, reason: 'cantidad-invalida' }
+  item.cantidad = Math.max(1, Math.min(Math.floor(numeric), max))
+  return resultadoGuardado()
 }
 
 export function eliminarDelCarrito(idVariante) {
-  const idx = state.items.findIndex((i) => i.idVariante === idVariante)
-  if (idx >= 0) state.items.splice(idx, 1)
-  guardar()
-  emitir()
+  const idx = state.items.findIndex((i) => String(i.idVariante) === String(idVariante))
+  if (idx < 0) return { ok: false, reason: 'no-encontrado' }
+  state.items.splice(idx, 1)
+  return resultadoGuardado()
 }
 
 export function vaciarCarrito() {
   state.items.splice(0, state.items.length)
-  guardar()
-  emitir()
+  return resultadoGuardado()
 }
 
 export function cantidadEnCarrito() {

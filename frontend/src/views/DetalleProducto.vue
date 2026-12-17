@@ -79,7 +79,7 @@ function agregar() {
     return
   }
   const qty = Math.max(1, Math.min(Number(cantidad.value) || 1, stock.value))
-  agregarAlCarrito({
+  const resultado = agregarAlCarrito({
     idVariante: varianteSeleccionada.value.idVariante,
     idProducto: producto.value.idProducto,
     nombre: producto.value.nombre,
@@ -91,7 +91,15 @@ function agregar() {
     imagen: imagenActual.value,
     stock: stock.value,
   })
-  mensaje.value = 'Producto agregado al carrito.'
+  if (!resultado.ok) {
+    mensaje.value = resultado.reason === 'sin-stock'
+      ? 'La variante se quedó sin stock. Actualiza la página para consultar existencias.'
+      : 'No se pudo agregar esta variante. Revisa la talla, el color y el precio.'
+    return
+  }
+  mensaje.value = resultado.persisted
+    ? 'Producto agregado al carrito.'
+    : 'Producto agregado al carrito de esta sesión. El navegador no permitió guardar los cambios.'
 }
 
 function reservar() {

@@ -1,14 +1,35 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { actualizarCantidad, eliminarDelCarrito, usarCarrito } from '../services/carrito'
 
 const { state, subtotal, totalItems } = usarCarrito()
 const envio = computed(() => 0)
 const total = computed(() => subtotal.value + envio.value)
+const aviso = ref('')
 
 function formato(n) {
   return `Bs ${Number(n).toFixed(2)}`
+}
+
+function cambiarCantidad(idVariante, cantidad) {
+  const resultado = actualizarCantidad(idVariante, cantidad)
+  if (!resultado.ok) {
+    aviso.value = resultado.reason === 'sin-stock'
+      ? 'Esta variante no tiene unidades disponibles. Elimina el producto o consulta el catálogo.'
+      : 'Ingresa una cantidad válida para este producto.'
+  } else {
+    aviso.value = resultado.persisted === false
+      ? 'No se pudieron guardar los cambios en este navegador. El carrito estará disponible mientras esta pestaña siga abierta.'
+      : ''
+  }
+}
+
+function quitar(idVariante) {
+  const resultado = eliminarDelCarrito(idVariante)
+  aviso.value = resultado.ok && resultado.persisted === false
+    ? 'El producto se quitó de esta sesión, pero no se pudo guardar el cambio en el navegador.'
+    : ''
 }
 </script>
 
@@ -16,6 +37,7 @@ function formato(n) {
   <section class="cart-page">
     <p class="eyebrow">LE-FIL</p>
     <h1>Tu carrito</h1>
+    <p v-if="aviso" class="cart-alert" role="status">{{ aviso }}</p>
     <p class="lead" v-if="totalItems">{{ totalItems }} {{ totalItems === 1 ? 'prenda' : 'prendas' }} seleccionada(s).</p>
 
     <div v-if="!state.items.length" class="empty">
@@ -37,12 +59,12 @@ function formato(n) {
             <div class="qty-row">
               <label class="qty-label">Cantidad
                 <div class="qty-control">
-                  <button type="button" @click="actualizarCantidad(item.idVariante, item.cantidad - 1)" aria-label="Disminuir">−</button>
-                  <input type="number" min="1" :max="item.stock || 99" :value="item.cantidad" @change="actualizarCantidad(item.idVariante, $event.target.value)">
-                  <button type="button" @click="actualizarCantidad(item.idVariante, item.cantidad + 1)" aria-label="Aumentar">+</button>
+                  <button type="button" @click="cambiarCantidad(item.idVariante, item.cantidad - 1)" :aria-label="`Disminuir cantidad de ${item.nombre}`" :disabled="item.cantidad <= 1">−</button>
+                  <input type="number" min="1" :max="item.stock ?? 999" :value="item.cantidad" :aria-label="`Cantidad de ${item.nombre}`" @change="cambiarCantidad(item.idVariante, $event.target.value)">
+                  <button type="button" @click="cambiarCantidad(item.idVariante, item.cantidad + 1)" :aria-label="`Aumentar cantidad de ${item.nombre}`" :disabled="item.stock != null && item.cantidad >= item.stock">+</button>
                 </div>
               </label>
-              <button type="button" class="remove" @click="eliminarDelCarrito(item.idVariante)">Eliminar</button>
+              <button type="button" class="remove" @click="quitar(item.idVariante)">Eliminar</button>
             </div>
             <p v-if="item.stock != null" class="stock-note">{{ item.stock > 0 ? `Disponibles: ${item.stock}` : 'Sin stock' }}</p>
           </div>
@@ -68,6 +90,7 @@ function formato(n) {
 .eyebrow{margin:0 0 8px;color:#263B30;font-size:11px;font-weight:800;letter-spacing:2px}
 h1{margin:0;font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(38px,6vw,60px);font-weight:500}
 .lead{color:#52594c;margin:10px 0 24px}
+.cart-alert{margin:14px 0;padding:12px 14px;border:1px solid #9b5b35;background:#fff8ef;color:#603a24;font-size:13px;line-height:1.5}
 .empty{padding:50px 20px;border:1px solid #C0C9B7;text-align:center;background:#fff}
 .empty p{margin:0 0 16px;color:#52594c}
 .cart-layout{display:grid;grid-template-columns:1fr 340px;gap:32px;align-items:start;margin-top:24px}
@@ -83,6 +106,7 @@ h1{margin:0;font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(38px,
 .qty-label{font-size:12px;font-weight:700;display:grid;gap:6px}
 .qty-control{display:inline-flex;border:1px solid #C0C9B7}
 .qty-control button{width:40px;min-height:40px;border:0;background:#F5F1E8;color:#263B30;font-size:18px}
+.qty-control button:disabled{opacity:.45;cursor:not-allowed}
 .qty-control input{width:56px;min-height:40px;border:0;border-left:1px solid #C0C9B7;border-right:1px solid #C0C9B7;text-align:center;background:#fff}
 .remove{min-height:40px;border:0;background:transparent;color:#7a2e2e;text-decoration:underline;font-size:13px}
 .stock-note{margin:8px 0 0;font-size:12px;color:#78866B}

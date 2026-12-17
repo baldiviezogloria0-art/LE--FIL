@@ -59,7 +59,7 @@ const colorActual = computed(() => colores.value.find(c => c.nombre === colorSel
         </label>
 
         <div class="actions">
-          <button type="button" class="btn-primary" disabled>Agregar al carrito</button>
+          <button type="button" class="btn-primary" disabled>Solo referencia</button>
           <button type="button" class="btn-secondary" disabled>Reservar</button>
           <button type="button" class="btn-icon" disabled aria-label="Favoritos">♡</button>
         </div>
