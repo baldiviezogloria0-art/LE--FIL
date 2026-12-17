@@ -1,4 +1,5 @@
 const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:5000').replace(/\/$/, '');
+const API_TIMEOUT_MS = 12_000;
 
 export function getToken() {
   return sessionStorage.getItem('lefil_token');
@@ -35,10 +36,17 @@ export async function apiFetch(path, options = {}) {
   }
 
   let response;
+  const timeoutSignal = AbortSignal.timeout(API_TIMEOUT_MS);
+  const signal = options.signal
+    ? AbortSignal.any([options.signal, timeoutSignal])
+    : timeoutSignal;
   try {
-    response = await fetch(`${API_URL}${path}`, { ...options, headers });
-  } catch {
-    throw new Error('No se pudo conectar con el servidor. Verifica que el backend esté en ejecución.');
+    response = await fetch(`${API_URL}${path}`, { ...options, headers, signal });
+  } catch (cause) {
+    if (cause?.name === 'TimeoutError') {
+      throw new Error('El backend tardó demasiado en responder. Verifica su conexión con Supabase e inténtalo de nuevo.');
+    }
+    throw new Error('No se pudo conectar con el backend. Verifica que esté activo en http://localhost:5000 y que CORS permita http://localhost:5173.');
   }
 
   if (response.status === 204) return null;
