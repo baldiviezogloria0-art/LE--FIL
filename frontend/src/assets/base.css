@@ -1,21 +1,23 @@
 :root {
   color-scheme: light;
-  font-family: "Manrope", "Avenir Next", Avenir, Arial, sans-serif;
-  color: #252c22;
-  background: #f6f4ee;
+  font-family: "Inter", "Manrope", "Avenir Next", Avenir, Arial, sans-serif;
+  color: #252525;
+  background: #F5F1E8;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
-  --lf-olive: #414b38;
-  --lf-dark: #252c22;
-  --lf-sand: #e5d8c5;
-  --lf-ivory: #f6f4ee;
-  --lf-sage: #a7aa98;
+  --lf-olive: #263B30;
+  --lf-dark: #252525;
+  --lf-sand: #C0C9B7;
+  --lf-ivory: #F5F1E8;
+  --lf-sage: #78866B;
+  --lf-cream: #F5F1E8;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
 body { min-width: 320px; min-height: 100vh; margin: 0; overflow-x: hidden; color: var(--lf-dark); background: var(--lf-ivory); }
-body, button, input, select, textarea { font-family: "Manrope", "Avenir Next", Avenir, Arial, sans-serif; }
-h1, h2 { font-family: "Cormorant Garamond", Georgia, serif; }
+body, button, input, select, textarea { font-family: "Inter", "Manrope", "Avenir Next", Avenir, Arial, sans-serif; }
+h1, h2, h3 { font-family: "Cormorant Garamond", Georgia, serif; }
+button { cursor: pointer; }
 header, main { padding-inline: clamp(1rem, 5vw, 4rem); }
 header { min-height: 84px; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; padding-block: 1rem; border-bottom: 1px solid var(--lf-sage); background: var(--lf-ivory); }
 main { width: 100%; max-width: 1440px; margin-inline: auto; padding-block: clamp(1.5rem, 4vw, 3rem); }

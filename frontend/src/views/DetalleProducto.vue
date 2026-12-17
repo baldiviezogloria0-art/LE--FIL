@@ -1,31 +1,117 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
-import { RouterLink, useRoute } from 'vue-router'
-import { productos } from '../data/productos'
+import { computed, onMounted, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { obtenerProducto } from '../services/catalogo'
+import { agregarAlCarrito } from '../services/carrito'
+import { getSession } from '../services/auth'
 
 const route = useRoute()
-const product = computed(() => productos.find((item) => String(item.id) === String(route.params.id)) ?? productos[0])
-const alternateColors = [
-  { name: 'Arena', hex: '#c6aa84' },
-  { name: 'Oliva', hex: '#667254' },
-  { name: 'Marfil', hex: '#f6f4ee' },
-]
-const colors = computed(() => [
-  { name: product.value.color, hex: product.value.fabric },
-  ...alternateColors.filter((color) => color.name !== product.value.color),
-].slice(0, 3))
-const sizes = ['XS', 'S', 'M', 'L', 'XL']
-const selectedColor = ref(product.value.color)
+const router = useRouter()
+const producto = ref(null)
+const cargando = ref(true)
+const error = ref('')
+const selectedColor = ref('')
 const selectedSize = ref('')
-const selectedView = ref('front')
+const cantidad = ref(1)
+const imagenActiva = ref(0)
+const mensaje = ref('')
 
-watch(product, (next) => {
-  selectedColor.value = next.color
-  selectedSize.value = ''
-  selectedView.value = 'front'
+const imagenes = computed(() => producto.value?.imagenes || [])
+const imagenActual = computed(() => imagenes.value[imagenActiva.value]?.urlImagen || null)
+
+const colores = computed(() => {
+  const map = new Map()
+  for (const v of (producto.value?.variantes || [])) {
+    if (!v.color) continue
+    if (!map.has(v.color)) map.set(v.color, { nombre: v.color, hex: v.colorHex || '#C0C9B7' })
+  }
+  return [...map.values()]
 })
 
-const selectedColorHex = computed(() => colors.value.find((color) => color.name === selectedColor.value)?.hex ?? product.value.fabric)
+const tallasDisponibles = computed(() => {
+  const map = new Map()
+  for (const v of (producto.value?.variantes || [])) {
+    if (selectedColor.value && v.color !== selectedColor.value) continue
+    if (!map.has(v.talla)) map.set(v.talla, { talla: v.talla, stock: 0 })
+    map.get(v.talla).stock += Number(v.stock || 0)
+  }
+  return [...map.values()]
+})
+
+const varianteSeleccionada = computed(() => {
+  const vars = producto.value?.variantes || []
+  return vars.find((v) => v.color === selectedColor.value && v.talla === selectedSize.value) || null
+})
+
+const precio = computed(() => varianteSeleccionada.value ? Number(varianteSeleccionada.value.precio) : null)
+const stock = computed(() => varianteSeleccionada.value ? Number(varianteSeleccionada.value.stock || 0) : null)
+const sinStock = computed(() => stock.value !== null && stock.value <= 0)
+
+watch(colores, (c) => { if (c.length && !selectedColor.value) selectedColor.value = c[0].nombre })
+watch(selectedColor, () => { selectedSize.value = ''; cantidad.value = 1; mensaje.value = '' })
+
+async function cargar() {
+  cargando.value = true
+  error.value = ''
+  mensaje.value = ''
+  producto.value = null
+  try {
+    producto.value = await obtenerProducto(route.params.id)
+    selectedColor.value = ''
+    selectedSize.value = ''
+    cantidad.value = 1
+    imagenActiva.value = 0
+  } catch (e) {
+    error.value = e.message || 'No se pudo cargar el producto.'
+  } finally {
+    cargando.value = false
+  }
+}
+
+function agregar() {
+  mensaje.value = ''
+  if (!varianteSeleccionada.value) {
+    mensaje.value = 'Selecciona color y talla para continuar.'
+    return
+  }
+  if (sinStock.value) {
+    mensaje.value = 'La variante seleccionada no tiene stock disponible.'
+    return
+  }
+  const qty = Math.max(1, Math.min(Number(cantidad.value) || 1, stock.value))
+  agregarAlCarrito({
+    idVariante: varianteSeleccionada.value.idVariante,
+    idProducto: producto.value.idProducto,
+    nombre: producto.value.nombre,
+    talla: varianteSeleccionada.value.talla,
+    color: varianteSeleccionada.value.color,
+    colorHex: varianteSeleccionada.value.colorHex,
+    precio: varianteSeleccionada.value.precio,
+    cantidad: qty,
+    imagen: imagenActual.value,
+    stock: stock.value,
+  })
+  mensaje.value = 'Producto agregado al carrito.'
+}
+
+function reservar() {
+  if (!getSession()) {
+    router.push({ name: 'inicio-sesion', query: { redirect: route.fullPath } })
+    return
+  }
+  mensaje.value = 'La reserva se gestiona desde el módulo de reservas (disponible según permisos/configuración del sistema).'
+}
+
+function favorito() {
+  if (!getSession()) {
+    router.push({ name: 'inicio-sesion', query: { redirect: route.fullPath } })
+    return
+  }
+  mensaje.value = 'Favoritos disponible cuando el módulo esté habilitado para tu cuenta.'
+}
+
+onMounted(cargar)
+watch(() => route.params.id, cargar)
 </script>
 
 <template>
@@ -33,42 +119,46 @@ const selectedColorHex = computed(() => colors.value.find((color) => color.name 
     <nav class="breadcrumbs" aria-label="Ruta de navegación">
       <RouterLink :to="{ name: 'inicio' }">Inicio</RouterLink><span aria-hidden="true">/</span>
       <RouterLink :to="{ name: 'catalogo' }">Catálogo</RouterLink><span aria-hidden="true">/</span>
-      <span aria-current="page">{{ product.name }}</span>
+      <span aria-current="page">{{ producto?.nombre || 'Producto' }}</span>
     </nav>
 
-    <div class="product-layout">
+    <p v-if="cargando" class="state-msg">Cargando producto…</p>
+    <p v-else-if="error" class="state-msg state-error" role="alert">{{ error }}</p>
+
+    <div v-else-if="producto" class="product-layout">
       <div class="product-gallery">
-        <div class="product-art" :style="{ '--art-background': product.background }" :data-view="selectedView">
-          <svg viewBox="0 0 280 340" role="img" :aria-label="`Ilustración de referencia de ${product.name}, color ${selectedColor}`">
-            <path d="m78 36 39-16 23 15 23-15 39 16 43 47-27 27-26-23v104H88V87l-26 23-27-27z" :fill="selectedColorHex" stroke="#414b38" stroke-width="3" stroke-linejoin="round" />
-            <path d="M117 20c5 22 13 35 23 35s18-13 23-35M88 87v104m104-104v104" fill="none" stroke="#414b38" stroke-width="2.5" />
-            <path d="M96 207h88l15 105h-39l-20-73-20 73H81z" :fill="selectedColorHex" stroke="#414b38" stroke-width="3" stroke-linejoin="round" />
-            <path d="M97 222h86m-43 0v17" fill="none" stroke="#414b38" stroke-width="2.5" />
-            <path d="M103 117h74" fill="none" stroke="#252c22" stroke-width="2" stroke-dasharray="5 7" />
-          </svg>
-          <p class="art-caption" aria-live="polite">
-            {{ selectedView === 'front' ? 'Ilustración frontal de referencia' : selectedView === 'fabric' ? 'Acercamiento ilustrativo de la tela' : 'Vista invertida ilustrativa' }}
-          </p>
+        <div class="product-art">
+          <img v-if="imagenActual" :src="imagenActual" :alt="producto.nombre" class="main-photo">
+          <div v-else class="photo-placeholder">
+            <span class="placeholder-brand">LE-FIL</span>
+            <span class="placeholder-name">{{ producto.nombre }}</span>
+          </div>
         </div>
-        <div class="gallery-views" role="group" aria-label="Vistas ilustrativas de la prenda">
-          <button type="button" :aria-pressed="selectedView === 'front'" @click="selectedView = 'front'">Frente</button>
-          <button type="button" :aria-pressed="selectedView === 'fabric'" @click="selectedView = 'fabric'">Detalle</button>
-          <button type="button" :aria-pressed="selectedView === 'back'" @click="selectedView = 'back'">Posterior</button>
+        <div v-if="imagenes.length > 1" class="gallery-views">
+          <button v-for="(img, i) in imagenes" :key="i" type="button" :aria-pressed="imagenActiva === i" @click="imagenActiva = i">
+            <img v-if="img.urlImagen" :src="img.urlImagen" :alt="img.textoAlternativo || `Vista ${i+1}`" class="thumb">
+            <span v-else>Vista {{ i + 1 }}</span>
+          </button>
         </div>
       </div>
 
       <div class="product-info">
-        <p class="eyebrow">{{ product.category }} · Colección LE-FIL</p>
-        <h1 id="product-title">{{ product.name }}</h1>
-        <p class="description">{{ product.description }}</p>
-        <p class="price">Bs {{ product.price }}</p>
-        <p class="sample-note">Precio de muestra · confirmar precio final en el taller.</p>
+        <p class="eyebrow">{{ producto.categoria || 'LE-FIL' }} · {{ producto.publicoObjetivo || 'Colección' }}</p>
+        <h1 id="product-title">{{ producto.nombre }}</h1>
+        <p class="description">{{ producto.descripcion || 'Prenda LE-FIL con confección cuidada.' }}</p>
 
-        <fieldset class="option-group">
-          <legend>Color <span>{{ selectedColor }}</span></legend>
+        <p class="price" v-if="precio != null">Bs {{ precio.toFixed(2) }}</p>
+        <p class="price price-muted" v-else>Selecciona una variante para ver el precio</p>
+
+        <fieldset class="option-group" v-if="colores.length">
+          <legend>Color <span>{{ selectedColor || 'Selecciona' }}</span></legend>
           <div class="swatches">
-            <button v-for="color in colors" :key="color.name" type="button" :aria-label="color.name" :aria-pressed="selectedColor === color.name" :style="{ '--swatch-color': color.hex }" @click="selectedColor = color.name">
-              <span aria-hidden="true"></span>
+            <button v-for="c in colores" :key="c.nombre" type="button" class="swatch"
+              :class="{ active: selectedColor === c.nombre }"
+              :style="{ '--swatch': c.hex || '#C0C9B7' }"
+              :aria-label="c.nombre" :aria-pressed="selectedColor === c.nombre"
+              @click="selectedColor = c.nombre">
+              <span class="swatch-dot"></span>
             </button>
           </div>
         </fieldset>
@@ -76,29 +166,85 @@ const selectedColorHex = computed(() => colors.value.find((color) => color.name 
         <fieldset class="option-group">
           <legend>Talla <span>{{ selectedSize || 'Selecciona una talla' }}</span></legend>
           <div class="sizes">
-            <button v-for="size in sizes" :key="size" type="button" :aria-pressed="selectedSize === size" @click="selectedSize = size">{{ size }}</button>
+            <button v-for="t in tallasDisponibles" :key="t.talla" type="button"
+              :aria-pressed="selectedSize === t.talla"
+              :disabled="t.stock <= 0"
+              :class="{ 'out': t.stock <= 0 }"
+              @click="selectedSize = t.talla">
+              {{ t.talla }}
+            </button>
           </div>
+          <p class="hint" v-if="!tallasDisponibles.length">No hay tallas activas para este color.</p>
         </fieldset>
 
-        <p class="availability">Disponibilidad de muestra: consulta existencias en el taller.</p>
-        <RouterLink class="primary-action" :to="{ name: 'confeccion' }">Consultar esta prenda</RouterLink>
-        <p class="sample-note">Esta vista es demostrativa: colores, tallas, precio e inventario se confirmarán con el taller. No procesa pedidos ni pagos.</p>
-        <RouterLink class="back-link" :to="{ name: 'catalogo' }">← Volver al catálogo</RouterLink>
-      </div>
-    </div>
+        <div class="stock-box">
+          <p v-if="stock === null">Selecciona color y talla para ver disponibilidad.</p>
+          <p v-else-if="stock > 0" class="in-stock">Stock disponible: {{ stock }} unidad(es)</p>
+          <p v-else class="no-stock">Sin stock para la variante seleccionada.</p>
+        </div>
 
-    <div class="product-benefits" aria-label="Características LE-FIL">
-      <p><strong>Confección cuidada</strong><span>Detalles pensados para acompañarte en cada uso.</span></p>
-      <p><strong>Tu talla, tu elección</strong><span>Las opciones disponibles se confirman al consultar.</span></p>
-      <p><strong>Atención del taller</strong><span>Consulta disponibilidad y opciones de confección.</span></p>
+        <label class="qty-label">Cantidad
+          <input class="qty-input" type="number" min="1" :max="Math.max(stock || 1, 1)" v-model.number="cantidad" :disabled="!varianteSeleccionada || sinStock">
+        </label>
+
+        <p v-if="mensaje" class="msg" role="status">{{ mensaje }}</p>
+
+        <div class="actions">
+          <button type="button" class="btn-primary" @click="agregar" :disabled="!varianteSeleccionada || sinStock">Agregar al carrito</button>
+          <button type="button" class="btn-secondary" @click="reservar">Reservar</button>
+          <button type="button" class="btn-icon" @click="favorito" aria-label="Agregar a favoritos">♡</button>
+        </div>
+        <p class="sample-note">El precio y stock mostrados corresponden a la variante seleccionada (datos reales del sistema).</p>
+      </div>
     </div>
   </section>
 </template>
 
 <style scoped>
-.product-detail{max-width:1280px;margin:0 auto}.breadcrumbs{display:flex;flex-wrap:wrap;gap:9px;margin:0 0 24px;color:#62675d;font-size:12px}.breadcrumbs a{text-decoration:underline;text-underline-offset:3px}.product-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(320px,.85fr);gap:clamp(36px,7vw,96px);align-items:start}.product-gallery{min-width:0}.product-art{position:relative;min-height:480px;aspect-ratio:1/1.08;display:grid;place-items:center;overflow:hidden;background:var(--art-background,#e7dccb)}.product-art svg{width:min(74%,400px);height:82%;filter:drop-shadow(8px 14px 8px rgb(37 44 34 / 12%));transition:transform 180ms ease}.product-art[data-view=fabric] svg{transform:scale(1.22) rotate(-3deg)}.product-art[data-view=back] svg{transform:scaleX(-1)}.art-caption{position:absolute;right:16px;bottom:14px;left:16px;margin:0;padding:10px 12px;background:rgb(246 244 238 / 90%);font-size:11px}.gallery-views{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}.gallery-views button{min-height:44px;border:1px solid #a7aa98;background:#f6f4ee;color:#252c22;font-size:12px}.gallery-views button[aria-pressed=true]{border-color:#414b38;box-shadow:inset 0 0 0 1px #414b38}.product-info{padding-top:10px}.eyebrow{margin:0 0 12px;color:#414b38;font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase}.product-info h1{margin:0;font-family:Georgia,serif;font-size:clamp(42px,5vw,68px);font-weight:500;line-height:1;letter-spacing:-1.5px}.description{max-width:48ch;margin:18px 0;color:#52594c;font-size:14px;line-height:1.75}.price{margin:22px 0 5px;font-size:22px;font-weight:800}.sample-note{margin:8px 0;color:#62675d;font-size:11px;line-height:1.6}.option-group{min-width:0;margin:24px 0 0;padding:18px 0 0;border:0;border-top:1px solid #a7aa98}.option-group legend{width:100%;margin-bottom:12px;font-size:12px;font-weight:800}.option-group legend span{float:right;color:#62675d;font-weight:500}.swatches,.sizes{display:flex;flex-wrap:wrap;gap:10px}.swatches button{width:44px;height:44px;padding:4px;border:1px solid #a7aa98;border-radius:50%;background:transparent}.swatches button[aria-pressed=true]{border:2px solid #414b38}.swatches button span{display:block;width:100%;height:100%;border-radius:50%;background:var(--swatch-color)}.sizes button{min-width:48px;min-height:46px;padding:0 12px;border:1px solid #a7aa98;background:transparent;color:#252c22;font-size:12px}.sizes button[aria-pressed=true]{border-color:#414b38;background:#414b38;color:#f6f4ee}.availability{margin:24px 0 0;padding:13px 14px;border:1px solid #a7aa98;font-size:12px;line-height:1.5}.primary-action{min-height:52px;display:flex;align-items:center;justify-content:center;margin-top:16px;padding:0 16px;background:#414b38;color:#f6f4ee;font-size:12px;font-weight:800}.primary-action:hover{background:#252c22}.back-link{min-height:44px;display:inline-flex;align-items:center;margin-top:4px;color:#414b38;font-size:12px;text-decoration:underline;text-underline-offset:4px}.product-benefits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;margin-top:64px;border:1px solid #a7aa98;background:#a7aa98}.product-benefits p{margin:0;padding:20px;background:#f6f4ee}.product-benefits strong,.product-benefits span{display:block}.product-benefits strong{font-family:Georgia,serif;font-size:20px;font-weight:600}.product-benefits span{margin-top:5px;color:#62675d;font-size:11px;line-height:1.55}
-@media(max-width:980px){.product-layout{grid-template-columns:minmax(0,1fr) minmax(280px,.9fr);gap:32px}.product-art{min-height:400px}}
-@media(max-width:760px){.breadcrumbs{margin-bottom:18px}.product-layout{grid-template-columns:1fr;gap:26px}.product-art{min-height:0;aspect-ratio:1/1}.product-info{padding-top:0}.product-info h1{font-size:clamp(42px,11vw,58px)}.description{margin-block:14px}.price{margin-top:16px}.option-group{margin-top:20px;padding-top:16px}.product-benefits{grid-template-columns:1fr;margin-top:38px}.product-benefits p{padding:16px 18px}}
-@media(max-width:380px){.product-art{aspect-ratio:1/1.05}.product-info h1{font-size:42px}.gallery-views{gap:6px}.gallery-views button{font-size:11px}}
-@media(prefers-reduced-motion:reduce){.product-art svg{transition:none}}
+.product-detail{max-width:1280px;margin:0 auto}
+.breadcrumbs{display:flex;flex-wrap:wrap;gap:9px;margin:0 0 24px;color:#62675d;font-size:12px}
+.breadcrumbs a{text-decoration:underline;text-underline-offset:3px}
+.product-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(320px,.9fr);gap:clamp(28px,5vw,72px);align-items:start}
+.product-art{min-height:460px;aspect-ratio:1/1.08;display:grid;place-items:center;overflow:hidden;background:#E8E2D8}
+.main-photo{width:100%;height:100%;object-fit:cover;display:block}
+.photo-placeholder{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;background:linear-gradient(180deg,#C0C9B7,#d9d6cc);color:#263B30;text-align:center}
+.placeholder-brand{font-size:11px;font-weight:800;letter-spacing:3px}
+.placeholder-name{font-family:"Cormorant Garamond",Georgia,serif;font-size:34px;line-height:1.1}
+.gallery-views{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+.gallery-views button{aspect-ratio:1;border:1px solid #C0C9B7;background:#F5F1E8;padding:0;overflow:hidden;min-height:56px}
+.gallery-views button[aria-pressed=true]{border-color:#263B30;box-shadow:inset 0 0 0 1px #263B30}
+.thumb{width:100%;height:100%;object-fit:cover;display:block}
+.eyebrow{margin:0 0 12px;color:#263B30;font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+.product-info h1{margin:0;font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(40px,5vw,62px);font-weight:500;line-height:1}
+.description{max-width:48ch;margin:18px 0;color:#52594c;font-size:14px;line-height:1.75}
+.price{margin:18px 0 5px;font-size:26px;font-weight:800;color:#252525}
+.price-muted{color:#78866B;font-size:16px;font-weight:600}
+.option-group{margin:22px 0 0;padding:18px 0 0;border:0;border-top:1px solid #C0C9B7}
+.option-group legend{width:100%;margin-bottom:12px;font-size:12px;font-weight:800}
+.option-group legend span{float:right;color:#62675d;font-weight:500}
+.swatches{display:flex;flex-wrap:wrap;gap:10px}
+.swatch{width:42px;height:42px;border-radius:999px;border:2px solid #C0C9B7;background:transparent;padding:4px;display:grid;place-items:center}
+.swatch.active{border-color:#263B30;box-shadow:0 0 0 2px #F5F1E8,0 0 0 4px #263B30}
+.swatch-dot{width:100%;height:100%;border-radius:999px;background:var(--swatch);border:1px solid rgba(37,37,37,.15)}
+.sizes{display:flex;flex-wrap:wrap;gap:10px}
+.sizes button{min-width:48px;min-height:46px;padding:0 12px;border:1px solid #C0C9B7;background:transparent;color:#252525;font-size:12px}
+.sizes button[aria-pressed=true]{border-color:#263B30;background:#263B30;color:#F5F1E8}
+.sizes button.out{opacity:.45;text-decoration:line-through}
+.stock-box{margin-top:18px;padding:12px 14px;border:1px solid #C0C9B7;font-size:13px;color:#52594c}
+.in-stock{color:#263B30;font-weight:600;margin:0}
+.no-stock{color:#7a2e2e;font-weight:600;margin:0}
+.qty-label{display:grid;gap:6px;margin-top:16px;font-size:12px;font-weight:800;max-width:140px}
+.qty-input{min-height:46px;padding:0 12px;border:1px solid #C0C9B7;background:#fff;font-size:14px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.btn-primary{min-height:50px;padding:0 22px;border:0;background:#263B30;color:#F5F1E8;font-size:13px;font-weight:700}
+.btn-primary:hover{background:#252525}
+.btn-primary:disabled{opacity:.55;cursor:not-allowed}
+.btn-secondary{min-height:50px;padding:0 22px;border:1px solid #263B30;background:transparent;color:#263B30;font-size:13px;font-weight:700}
+.btn-icon{min-width:50px;min-height:50px;border:1px solid #C0C9B7;background:transparent;color:#263B30;font-size:22px}
+.msg{margin:12px 0 0;padding:10px 12px;background:#F5F1E8;border:1px solid #C0C9B7;color:#263B30;font-size:13px}
+.sample-note{margin:14px 0 0;color:#62675d;font-size:11px;line-height:1.6}
+.hint{margin:8px 0 0;color:#62675d;font-size:12px}
+.state-msg{padding:40px 16px;text-align:center;color:#52594c}
+.state-error{color:#7a2e2e;background:#f8ecea;border:1px solid #e7c9c5}
+@media(max-width:900px){.product-layout{grid-template-columns:1fr}.product-art{min-height:340px}}
 </style>

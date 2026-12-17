@@ -83,6 +83,18 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJw
 builder.Services.AddAuthorization();
 
 var app = builder.Build();
+
+// Manejo global de errores: no expone detalles internos en producción.
+app.UseExceptionHandler(errorApp =>
+{
+    errorApp.Run(async context =>
+    {
+        context.Response.StatusCode = StatusCodes.Status500InternalServerError;
+        context.Response.ContentType = "application/json";
+        await context.Response.WriteAsJsonAsync(new { mensaje = "Ocurrió un error interno en el servidor." });
+    });
+});
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -130,7 +142,25 @@ app.Use(async (context, next) =>
 
 app.UseAuthorization();
 app.MapControllers();
-app.MapGet("/api/health", () => Results.Ok(new { estado = "disponible", servicio = "LE-FIL API" }));
+app.MapGet("/api/health", async (LeFilDbContext db, CancellationToken cancellationToken) =>
+{
+    var bdDisponible = false;
+    try
+    {
+        bdDisponible = await db.Database.CanConnectAsync(cancellationToken);
+    }
+    catch
+    {
+        bdDisponible = false;
+    }
+
+    return Results.Ok(new
+    {
+        estado = "disponible",
+        servicio = "LE-FIL API",
+        baseDatos = bdDisponible ? "disponible" : "no disponible"
+    });
+});
 app.Run();
 
 public partial class Program;

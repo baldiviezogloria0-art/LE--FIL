@@ -47,7 +47,19 @@ public class CatalogoController : ControllerBase
                              join t in _db.Tallas on v.IdTalla equals t.IdTalla
                              join c in _db.Colores on v.IdColor equals c.IdColor
                              where v.IdProducto == p.IdProducto && v.Estado == EstadoRegistro.ACTIVO
-                             select new { v.IdVariante, v.Sku, Talla = t.Codigo, Color = c.Nombre, v.Precio, v.Procedencia })
+                             select new
+                             {
+                                 v.IdVariante,
+                                 v.Sku,
+                                 v.IdTalla,
+                                 Talla = t.Codigo,
+                                 v.IdColor,
+                                 Color = c.Nombre,
+                                 ColorHex = c.CodigoHex,
+                                 v.Precio,
+                                 v.Procedencia,
+                                 Stock = _db.Inventarios.Where(i => i.IdVariante == v.IdVariante).Select(i => (int?)i.Stock).Sum() ?? 0
+                             })
                     .ToList()
             }).ToListAsync(cancellationToken);
 
@@ -77,7 +89,19 @@ public class CatalogoController : ControllerBase
                              join t in _db.Tallas on v.IdTalla equals t.IdTalla
                              join c in _db.Colores on v.IdColor equals c.IdColor
                              where v.IdProducto == p.IdProducto && v.Estado == EstadoRegistro.ACTIVO
-                             select new { v.IdVariante, v.Sku, Talla = t.Codigo, Color = c.Nombre, v.Precio, v.Procedencia })
+                             select new
+                             {
+                                 v.IdVariante,
+                                 v.Sku,
+                                 v.IdTalla,
+                                 Talla = t.Codigo,
+                                 v.IdColor,
+                                 Color = c.Nombre,
+                                 ColorHex = c.CodigoHex,
+                                 v.Precio,
+                                 v.Procedencia,
+                                 Stock = _db.Inventarios.Where(i => i.IdVariante == v.IdVariante).Select(i => (int?)i.Stock).Sum() ?? 0
+                             })
                     .ToList()
             }).SingleOrDefaultAsync(cancellationToken);
 
@@ -100,6 +124,19 @@ public class CatalogoController : ControllerBase
         }
 
         return await GetProducts(idCategoria, cancellationToken);
+    }
+
+    [AllowAnonymous]
+    [HttpGet("/api/catalogo/categorias")]
+    public async Task<IActionResult> GetCategorias(CancellationToken cancellationToken)
+    {
+        var categorias = await _db.Categorias.AsNoTracking()
+            .Where(c => c.Estado == EstadoRegistro.ACTIVO)
+            .OrderBy(c => c.Nombre)
+            .Select(c => new { c.IdCategoria, c.Nombre, c.Descripcion })
+            .ToListAsync(cancellationToken);
+
+        return Ok(categorias);
     }
 }
 

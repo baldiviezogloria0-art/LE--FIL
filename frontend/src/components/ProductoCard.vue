@@ -1,32 +1,93 @@
 <script setup>
+import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 
-defineProps({
+const props = defineProps({
   producto: { type: Object, required: true },
 })
+
+const esDemo = computed(() => !!props.producto.demo)
+const id = computed(() => props.producto.idProducto ?? props.producto.id)
+const nombre = computed(() => props.producto.nombre ?? props.producto.name ?? 'Producto')
+const categoria = computed(() => {
+  const cat = props.producto.categoria ?? props.producto.category ?? 'LE-FIL'
+  const gen = props.producto.genero ? ` · ${props.producto.genero}` : (props.producto.publicoObjetivo ? ` · ${props.producto.publicoObjetivo}` : '')
+  return cat + gen
+})
+const imagen = computed(() => {
+  const imgs = props.producto.imagenes || []
+  const principal = imgs.find((i) => i.esPrincipal) || imgs[0]
+  return principal?.urlImagen || null
+})
+const precio = computed(() => {
+  if (props.producto.price != null) return props.producto.price
+  if (props.producto.precio != null) return props.producto.precio
+  const variantes = props.producto.variantes || []
+  if (!variantes.length) return null
+  return Math.min(...variantes.map((v) => Number(v.precio)))
+})
+const color = computed(() => {
+  if (props.producto.color) return props.producto.color
+  const variantes = props.producto.variantes || []
+  const colores = [...new Set(variantes.map((v) => v.color || v.nombre).filter(Boolean))]
+  if (colores.length) return colores.slice(0, 2).join(' / ')
+  const demoCols = (props.producto.colores || []).map(c => c.nombre).filter(Boolean)
+  return demoCols.slice(0, 2).join(' / ') || 'Varios colores'
+})
+const link = computed(() => esDemo.value ? { name: 'producto-demo', params: { id: id.value } } : { name: 'producto', params: { id: id.value } })
 </script>
 
 <template>
   <article class="product-card">
-    <RouterLink class="product-visual" :to="{ name: 'producto', params: { id: producto.id } }" :aria-label="`Ver detalle de ${producto.name}`" :style="{ '--product-background': producto.background }">
-      <svg viewBox="0 0 260 300" role="img" :aria-label="`Ilustración de ${producto.name}, color ${producto.color}`">
-        <path d="M81 33 116 20l14 12 14-12 35 13 43 44-24 25-24-21v111H86V81L62 102 38 77z" :fill="producto.fabric" stroke="#414b38" stroke-width="2" stroke-linejoin="round" />
-        <path d="M116 20c3 20 8 33 14 33s11-13 14-33M86 81v111m112-111v111" fill="none" stroke="#414b38" stroke-width="2" />
-        <path d="M96 205h68l12 75h-31l-15-53-15 53H84z" :fill="producto.fabric" stroke="#414b38" stroke-width="2" stroke-linejoin="round" />
-        <path d="M96 216h68m-34 0v11" fill="none" stroke="#414b38" stroke-width="2" />
-        <path d="M101 120h58" fill="none" stroke="#252c22" stroke-width="2" stroke-dasharray="5 7" />
-      </svg>
-      <span class="sample-tag">Prenda de muestra</span>
+    <RouterLink class="product-visual" :to="link" :aria-label="`Ver detalle de ${nombre}`">
+      <img v-if="imagen" :src="imagen" :alt="nombre" loading="lazy" class="product-photo">
+      <div v-else class="product-placeholder">
+        <span class="placeholder-brand">LE-FIL</span>
+        <span class="placeholder-name">{{ nombre }}</span>
+      </div>
+      <span v-if="esDemo" class="demo-badge">Referencia</span>
     </RouterLink>
-    <div class="product-meta"><p>{{ producto.category }}</p><strong>Bs {{ producto.price }}</strong></div>
-    <h3><RouterLink :to="{ name: 'producto', params: { id: producto.id } }">{{ producto.name }}</RouterLink></h3>
-    <p class="product-color">{{ producto.color }}</p>
-    <RouterLink class="detail-link" :to="{ name: 'producto', params: { id: producto.id } }">Conocer la prenda <span aria-hidden="true">→</span></RouterLink>
+    <div class="product-meta">
+      <p>{{ categoria }}</p>
+      <strong v-if="precio != null">Bs {{ Number(precio).toFixed(2) }}</strong>
+      <strong v-else class="price-pending">Consultar</strong>
+    </div>
+    <h3><RouterLink :to="link">{{ nombre }}</RouterLink></h3>
+    <p class="product-color">{{ color }}</p>
+    <div class="card-actions">
+      <RouterLink class="detail-link" :to="link">Ver detalles</RouterLink>
+      <RouterLink class="card-btn" :to="link" :aria-label="`Seleccionar opciones de ${nombre}`">Agregar al carrito</RouterLink>
+    </div>
+    <div class="card-actions secondary">
+      <RouterLink class="card-link-btn" :to="link">Reservar</RouterLink>
+      <RouterLink class="card-link-btn" :to="link" aria-label="Favoritos">♡ Favorito</RouterLink>
+    </div>
+    <p v-if="esDemo" class="demo-note">Demostración: sin compra/reserva real.</p>
   </article>
 </template>
 
 <style scoped>
-.product-card{min-width:0}.product-visual{position:relative;aspect-ratio:4/4.7;display:grid;place-items:center;overflow:hidden;background:var(--product-background,#e5d8c5)}.product-visual svg{width:min(78%,245px);height:82%;filter:drop-shadow(5px 9px 6px rgb(37 44 34 / 10%));transition:transform 180ms ease}.product-visual:hover svg{transform:scale(1.035)}.sample-tag{position:absolute;top:12px;left:12px;padding:7px 9px;background:#f6f4ee;color:#252c22;font-size:10px;letter-spacing:.3px}.product-meta{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:13px}.product-meta p,.product-color{margin:0;color:#62675d;font-size:10px;letter-spacing:1px;text-transform:uppercase}.product-meta strong{font-size:13px}.product-card h3{margin:5px 0 0;font-size:15px;font-weight:700}.product-card h3 a{color:#252c22;text-decoration:none}.product-color{margin-top:4px;font-size:12px;letter-spacing:0;text-transform:none}.detail-link{min-height:44px;display:inline-flex;align-items:center;gap:8px;margin-top:5px;color:#414b38;font-size:12px;font-weight:800;text-decoration:underline;text-underline-offset:4px}
-@media(max-width:380px){.sample-tag{top:7px;left:7px;padding:6px;font-size:9px}.product-meta{align-items:flex-start;flex-direction:column;gap:4px}}
-@media(prefers-reduced-motion:reduce){.product-visual svg{transition:none}}
+.product-card{min-width:0}
+.product-visual{position:relative;aspect-ratio:4/4.8;display:grid;place-items:center;overflow:hidden;background:#E8E2D8}
+.product-photo{width:100%;height:100%;object-fit:cover;display:block;transition:transform 220ms ease}
+.product-visual:hover .product-photo{transform:scale(1.03)}
+.product-placeholder{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;background:linear-gradient(180deg,#C0C9B7,#d9d6cc);color:#263B30;text-align:center}
+.placeholder-brand{font-size:11px;font-weight:800;letter-spacing:3px}
+.placeholder-name{font-family:"Cormorant Garamond",Georgia,serif;font-size:28px;line-height:1.1}
+.demo-badge{position:absolute;top:10px;left:10px;padding:6px 10px;background:rgba(245,241,232,.95);color:#263B30;font-size:10px;font-weight:700;letter-spacing:.5px;border:1px solid #C0C9B7}
+.product-meta{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:13px}
+.product-meta p,.product-color{margin:0;color:#62675d;font-size:10px;letter-spacing:1px;text-transform:uppercase}
+.product-meta strong{font-size:13px;color:#252525}
+.price-pending{color:#78866B;font-weight:600}
+.product-card h3{margin:5px 0 0;font-size:16px;font-weight:600}
+.product-card h3 a{color:#252525;text-decoration:none}
+.product-color{margin-top:4px;font-size:12px;letter-spacing:0;text-transform:none}
+.card-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.card-actions.secondary{margin-top:4px}
+.detail-link{min-height:40px;display:inline-flex;align-items:center;color:#263B30;font-size:12px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.card-btn{min-height:40px;padding:0 12px;display:inline-flex;align-items:center;border:1px solid #263B30;color:#263B30;font-size:11px;font-weight:700;text-decoration:none}
+.card-btn:hover{background:#263B30;color:#F5F1E8}
+.card-link-btn{min-height:36px;display:inline-flex;align-items:center;color:#62675d;font-size:11px;text-decoration:underline;text-underline-offset:3px;background:none;border:0;padding:0}
+.demo-note{margin:8px 0 0;color:#78866B;font-size:10px;line-height:1.4}
+@media(prefers-reduced-motion:reduce){.product-photo{transition:none}}
 </style>
