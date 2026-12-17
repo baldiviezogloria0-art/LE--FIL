@@ -12,6 +12,9 @@ using Npgsql.NameTranslation;
 var builder = WebApplication.CreateBuilder(args);
 var connection = builder.Configuration.GetConnectionString("LeFil");
 var jwtKey = builder.Configuration["Jwt:Key"];
+// Keep the enum name translator stable across DbContext option builds so EF Core
+// can reuse its internal service provider instead of creating one per context.
+var enumNameTranslator = new NpgsqlNullNameTranslator();
 
 if (string.IsNullOrWhiteSpace(connection) || string.IsNullOrWhiteSpace(jwtKey))
 {
@@ -19,20 +22,20 @@ if (string.IsNullOrWhiteSpace(connection) || string.IsNullOrWhiteSpace(jwtKey))
 }
 
 builder.Services.AddDbContext<LeFilDbContext>(options => options.UseNpgsql(connection, postgres => postgres
-    .MapEnum<EstadoRegistro>("estado_registro_enum", nameTranslator: new NpgsqlNullNameTranslator())
-    .MapEnum<PublicoObjetivo>("publico_objetivo_enum", nameTranslator: new NpgsqlNullNameTranslator())
-    .MapEnum<PaisOrigen>("pais_origen_enum", nameTranslator: new NpgsqlNullNameTranslator())
-    .MapEnum<Procedencia>("procedencia_enum", nameTranslator: new NpgsqlNullNameTranslator())
-    .MapEnum<TipoUbicacion>("tipo_ubicacion_enum", nameTranslator: new NpgsqlNullNameTranslator())
-    .MapEnum<EstadoReserva>("estado_reserva_enum", nameTranslator: new NpgsqlNullNameTranslator())
-    .MapEnum<EstadoVenta>("estado_venta_enum", nameTranslator: new NpgsqlNullNameTranslator())
-    .MapEnum<MetodoPago>("metodo_pago_enum", nameTranslator: new NpgsqlNullNameTranslator())
-    .MapEnum<EstadoPago>("estado_pago_enum", nameTranslator: new NpgsqlNullNameTranslator())
-    .MapEnum<TipoMovimiento>("tipo_movimiento_enum", nameTranslator: new NpgsqlNullNameTranslator())
-    .MapEnum<EstadoCompra>("estado_compra_enum", nameTranslator: new NpgsqlNullNameTranslator())
-    .MapEnum<EstadoEnvio>("estado_envio_enum", nameTranslator: new NpgsqlNullNameTranslator())
-    .MapEnum<TipoDescuento>("tipo_descuento_enum", nameTranslator: new NpgsqlNullNameTranslator())
-    .MapEnum<EstadoResena>("estado_resena_enum", nameTranslator: new NpgsqlNullNameTranslator())));
+    .MapEnum<EstadoRegistro>("estado_registro_enum", nameTranslator: enumNameTranslator)
+    .MapEnum<PublicoObjetivo>("publico_objetivo_enum", nameTranslator: enumNameTranslator)
+    .MapEnum<PaisOrigen>("pais_origen_enum", nameTranslator: enumNameTranslator)
+    .MapEnum<Procedencia>("procedencia_enum", nameTranslator: enumNameTranslator)
+    .MapEnum<TipoUbicacion>("tipo_ubicacion_enum", nameTranslator: enumNameTranslator)
+    .MapEnum<EstadoReserva>("estado_reserva_enum", nameTranslator: enumNameTranslator)
+    .MapEnum<EstadoVenta>("estado_venta_enum", nameTranslator: enumNameTranslator)
+    .MapEnum<MetodoPago>("metodo_pago_enum", nameTranslator: enumNameTranslator)
+    .MapEnum<EstadoPago>("estado_pago_enum", nameTranslator: enumNameTranslator)
+    .MapEnum<TipoMovimiento>("tipo_movimiento_enum", nameTranslator: enumNameTranslator)
+    .MapEnum<EstadoCompra>("estado_compra_enum", nameTranslator: enumNameTranslator)
+    .MapEnum<EstadoEnvio>("estado_envio_enum", nameTranslator: enumNameTranslator)
+    .MapEnum<TipoDescuento>("tipo_descuento_enum", nameTranslator: enumNameTranslator)
+    .MapEnum<EstadoResena>("estado_resena_enum", nameTranslator: enumNameTranslator)));
 
 builder.Services.AddScoped<IPasswordHasher<Usuario>, PasswordHasher<Usuario>>();
 builder.Services.AddScoped<SeguridadService>();
