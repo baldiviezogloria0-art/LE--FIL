@@ -1,26 +1,33 @@
-# Imágenes para LE-FIL
+# Imágenes del catálogo LE-FIL
 
-## Criterio editorial
+## Archivos preparados
 
-- Las prendas que estén a la venta deben mostrarse con fotografías propias del producto real.
-- Una imagen de terceros solo puede aparecer como inspiración o referencia, con una etiqueta visible como **Imagen de referencia**. No debe sugerir que LE-FIL confeccionó o vende la prenda fotografiada.
-- Pinterest es un tablero de búsqueda e inspiración, no una licencia. Antes de reutilizar una imagen, hay que localizar al autor original y obtener permiso/licencia comercial verificable.
-- Para el hero, páginas del taller y contenido editorial se pueden evaluar imágenes de Pexels o Unsplash, revisando la licencia de la foto concreta y los derechos de personas, marcas y obras reconocibles.
+Las imágenes de `frontend/public/images/catalogo/` provienen de `Fotos LFL.zip`. Sus nombres originales indican generación con Gemini. Se optimizaron a JPEG de 800 píxeles de ancho con calidad 82. Son ilustraciones para pruebas y referencias. Algunas muestran marcas visibles en el archivo original. Sustituirlas por fotos autorizadas de las prendas antes de publicar una tienda real.
 
-## Fuentes y créditos
+| Archivo | Uso |
+| --- | --- |
+| `polera-vino.jpg`, `short-gris.jpg`, `pijama-cuadros.jpg` | Nuevos productos de prueba |
+| `buzo-negro-ilustrativo.jpg`, `chompa-gris-ilustrativa.jpg` | Recortes ilustrativos para los productos iniciales |
+| `conjunto-negro-rojo.jpg`, `conjunto-negro-dorado.jpg`, `conjunto-azul-blanco.jpg`, `conjunto-negro-blanco.jpg`, `pijama-estrellas.jpg` | Referencias de demostración |
+| `pantalon-negro.jpg` | Archivo disponible para una futura referencia |
 
-| Recurso | Uso previsto | Estado |
-| --- | --- | --- |
-| [Pexels: Fashion Designer Sewing in Studio Workspace — Vitaly Gariev](https://www.pexels.com/photo/fashion-designer-sewing-in-studio-workspace-36731281/) | Candidata para hero o sección del taller; no usar como foto de una prenda del catálogo. | Referencia revisada; aún no descargada ni integrada. |
-| [Pexels License](https://www.pexels.com/license/) | Verificar condiciones de uso antes de seleccionar y publicar cada foto. | Fuente de licencia. |
-| [Unsplash License](https://unsplash.com/license) | Alternativa para fotografía editorial del taller. | Fuente de licencia. |
-| [Pinterest copyright help](https://help.pinterest.com/en/article/copyright) | Guía para localizar al titular y solicitar permiso; Pinterest no concede por sí mismo derechos sobre los Pins. | Fuente de orientación. |
+Las tarjetas usan versiones de 480 y 800 píxeles mediante `srcset`, carga diferida y decodificación asíncrona. Las fichas muestran la versión de 800 píxeles. Al añadir un archivo local, generar su versión `-480.jpg` y registrarlo en `imagenesCatalogo.js` para habilitar la selección de tamaño.
 
-## Incorporación de fotos aprobadas
+Las tarjetas muestran la etiqueta de referencia o de imagen ilustrativa cuando corresponde. Las fotos de productos reales deben representar la prenda y sus variantes.
 
-1. Guardar únicamente los archivos propios o cuya licencia/permiso se haya verificado en `frontend/public/images/`.
-2. Preferir WebP, dimensiones acordes al uso, peso reducido, nombres descriptivos y texto alternativo en español.
-3. Registrar debajo de esta tabla el nombre del archivo, autor, URL de origen, licencia/permiso, fecha de descarga y página donde se utiliza.
-4. Mantener una etiqueta visible de referencia en las tarjetas y fichas que usen una foto de terceros; eliminarla solo al sustituir esa foto por una imagen propia del artículo real.
+## Cargar datos de prueba
 
-**Estado actual:** este clon no contiene fotos propias entregadas por el equipo ni archivos externos aprobados. Por ello no se atribuyen imágenes de catálogo a LE-FIL ni se agregan descargas sin poder validar el archivo y sus condiciones.
+1. Publicar o ejecutar el frontend con los archivos de `frontend/public/images/catalogo/`.
+2. Abrir SQL Editor del proyecto de pruebas de Supabase y revisar `database/pruebas/catalogo_imagenes_prueba.sql`.
+3. Ejecutar el script una vez. Añade tres productos ficticios con variantes y stock, y reemplaza únicamente las URL de ejemplo originales de los tres productos iniciales. Si una URL original ya se cambió, se conserva.
+4. Recargar el catálogo. Si el esquema inicial no contiene los catálogos indicados, el script revierte sus cambios y muestra el motivo.
+
+Las rutas `/images/catalogo/...` se sirven desde el frontend. Para una instalación bajo un subdirectorio o con otro alojamiento, usar URL completas del sitio o de Storage en el SQL. El script está destinado a una base de pruebas compartida y no debe ejecutarse en producción.
+
+## Usar Supabase Storage
+
+Para alojar las imágenes fuera del frontend, crear o usar un bucket destinado a imágenes públicas de catálogo, siempre que su contenido pueda ser público. Subir los JPEG optimizados, copiar la URL pública de cada archivo y guardarla en `imagen_producto.url_imagen`. Mantener `texto_alternativo` y `es_principal`. No guardar claves en el frontend. Para imágenes privadas se necesitan URL firmadas con caducidad.
+
+Supabase sirve los archivos mediante CDN. Las transformaciones de tamaño sobre la marcha dependen del plan. Preoptimizar los archivos evita depender de ellas. En Vue las tarjetas usan carga diferida y decodificación asíncrona.
+
+Fuentes [CDN de Storage](https://supabase.com/docs/guides/storage/cdn/fundamentals), [transformaciones](https://supabase.com/docs/guides/storage/serving/image-transformations), [carga de archivos](https://supabase.com/docs/guides/storage/uploads/standard-uploads).

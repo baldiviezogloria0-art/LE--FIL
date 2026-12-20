@@ -12,6 +12,7 @@ const cantidad = ref(1)
 const colores = computed(() => producto.value?.colores || [])
 const tallas = computed(() => producto.value?.tallas || [])
 const colorActual = computed(() => colores.value.find(c => c.nombre === colorSel.value) || colores.value[0])
+const imagen = computed(() => producto.value?.imagenes?.[0] || null)
 </script>
 
 <template>
@@ -25,7 +26,8 @@ const colorActual = computed(() => colores.value.find(c => c.nombre === colorSel
     <div class="product-layout">
       <div class="product-gallery">
         <div class="product-art" :style="{ background: `linear-gradient(180deg, ${colorActual?.hex || '#C0C9B7'}33, #E8E2D8)` }">
-          <div class="photo-placeholder">
+          <img v-if="imagen" :src="imagen.urlImagen" :alt="imagen.textoAlternativo || producto.nombre" decoding="async" class="demo-photo">
+          <div v-else class="photo-placeholder">
             <span class="placeholder-brand">LE-FIL</span>
             <span class="placeholder-name">{{ producto.nombre }}</span>
             <span class="placeholder-note">Espacio para fotografía</span>
@@ -77,6 +79,7 @@ const colorActual = computed(() => colores.value.find(c => c.nombre === colorSel
 .notice{margin-bottom:18px;padding:12px 14px;background:#F5F1E8;border:1px solid #C0C9B7;color:#52594c;font-size:13px}
 .product-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(320px,.9fr);gap:clamp(28px,5vw,72px);align-items:start}
 .product-art{min-height:420px;aspect-ratio:1/1.08;display:grid;place-items:center;overflow:hidden;background:#E8E2D8}
+.demo-photo{width:100%;height:100%;object-fit:cover;display:block}
 .photo-placeholder{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;color:#263B30;text-align:center}
 .placeholder-brand{font-size:11px;font-weight:800;letter-spacing:3px}
 .placeholder-name{font-family:"Cormorant Garamond",Georgia,serif;font-size:40px;line-height:1.1}

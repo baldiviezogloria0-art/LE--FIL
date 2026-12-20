@@ -1,6 +1,6 @@
 // Referencia visual de demostración. NO es inventario real ni permite transacciones.
 // Los productos reales se cargan desde la API (/api/catalogo/productos).
-export const coleccionDemo = [
+const modelosDemo = [
   // Conjuntos masculinos
   { id: 'demo-cm-olivo', nombre: 'Conjunto Olivo', categoria: 'Conjuntos', genero: 'Masculino', precio: 280, tallas: ['S','M','L','XL'], colores: [{nombre:'Oliva',hex:'#78866B'},{nombre:'Negro',hex:'#252525'}], descripcion: 'Conjunto masculino de corte cómodo, ideal para uso diario.', demo: true },
   { id: 'demo-cm-urbano', nombre: 'Conjunto Urbano', categoria: 'Conjuntos', genero: 'Masculino', precio: 300, tallas: ['S','M','L','XL'], colores: [{nombre:'Carbón',hex:'#252525'},{nombre:'Arena',hex:'#C0C9B7'}], descripcion: 'Estilo urbano con comodidad para el día a día.', demo: true },
@@ -24,3 +24,30 @@ export const coleccionDemo = [
   { id: 'demo-pf-nube', nombre: 'Pijama Nube', categoria: 'Pijamas', genero: 'Femenino', precio: 240, tallas: ['XS','S','M','L','XL'], colores: [{nombre:'Blanco',hex:'#F5F1E8'},{nombre:'Celeste',hex:'#C9D7E3'}], descripcion: 'Liviana y cómoda, ideal para dormir.', demo: true },
   { id: 'demo-pf-celeste', nombre: 'Pijama Celeste', categoria: 'Pijamas', genero: 'Femenino', precio: 245, tallas: ['S','M','L'], colores: [{nombre:'Celeste',hex:'#C9D7E3'},{nombre:'Salvia',hex:'#C0C9B7'}], descripcion: 'Frescura y suavidad en un diseño tranquilo.', demo: true },
 ];
+
+// Imágenes ilustrativas. No representan inventario disponible para compra.
+const imagenesReferencia = {
+  'demo-pm-noche': '/images/catalogo/pijama-cuadros.jpg',
+  'demo-pf-nube': '/images/catalogo/pijama-estrellas.jpg',
+  'demo-cm-esencial': '/images/catalogo/conjunto-negro-rojo.jpg',
+  'demo-cm-olivo': '/images/catalogo/conjunto-negro-dorado.jpg',
+  'demo-cm-urbano': '/images/catalogo/conjunto-azul-blanco.jpg',
+  'demo-cm-classic': '/images/catalogo/conjunto-negro-blanco.jpg',
+}
+
+const coloresReferencia = {
+  'demo-pm-noche': [{ nombre: 'Gris y azul', hex: '#596270' }],
+  'demo-pf-nube': [{ nombre: 'Gris', hex: '#808080' }],
+  'demo-cm-esencial': [{ nombre: 'Negro y rojo', hex: '#252525' }],
+  'demo-cm-olivo': [{ nombre: 'Negro y dorado', hex: '#252525' }],
+  'demo-cm-urbano': [{ nombre: 'Azul y blanco', hex: '#53728B' }],
+  'demo-cm-classic': [{ nombre: 'Negro y blanco', hex: '#252525' }],
+}
+
+export const coleccionDemo = modelosDemo.map((modelo) => ({
+  ...modelo,
+  colores: coloresReferencia[modelo.id] || modelo.colores,
+  imagenes: imagenesReferencia[modelo.id]
+    ? [{ urlImagen: imagenesReferencia[modelo.id], textoAlternativo: `Imagen ilustrativa de ${modelo.nombre}`, esPrincipal: true }]
+    : [],
+}))

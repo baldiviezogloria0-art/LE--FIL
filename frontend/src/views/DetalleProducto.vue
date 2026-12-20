@@ -14,10 +14,13 @@ const selectedColor = ref('')
 const selectedSize = ref('')
 const cantidad = ref(1)
 const imagenActiva = ref(0)
+const imagenFallida = ref(false)
 const mensaje = ref('')
 
 const imagenes = computed(() => producto.value?.imagenes || [])
 const imagenActual = computed(() => imagenes.value[imagenActiva.value]?.urlImagen || null)
+const esIlustrativa = computed(() => /^imagen ilustrativa/i.test(imagenes.value[imagenActiva.value]?.textoAlternativo || ''))
+watch(imagenActual, () => { imagenFallida.value = false })
 
 const colores = computed(() => {
   const map = new Map()
@@ -136,11 +139,12 @@ watch(() => route.params.id, cargar)
     <div v-else-if="producto" class="product-layout">
       <div class="product-gallery">
         <div class="product-art">
-          <img v-if="imagenActual" :src="imagenActual" :alt="producto.nombre" class="main-photo">
+          <img v-if="imagenActual && !imagenFallida" :src="imagenActual" :alt="imagenes[imagenActiva]?.textoAlternativo || producto.nombre" decoding="async" class="main-photo" @error="imagenFallida = true">
           <div v-else class="photo-placeholder">
             <span class="placeholder-brand">LE-FIL</span>
             <span class="placeholder-name">{{ producto.nombre }}</span>
           </div>
+          <span v-if="esIlustrativa && !imagenFallida" class="image-note">Imagen ilustrativa</span>
         </div>
         <div v-if="imagenes.length > 1" class="gallery-views">
           <button v-for="(img, i) in imagenes" :key="i" type="button" :aria-pressed="imagenActiva === i" @click="imagenActiva = i">
@@ -214,7 +218,9 @@ watch(() => route.params.id, cargar)
 .breadcrumbs a{text-decoration:underline;text-underline-offset:3px}
 .product-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(320px,.9fr);gap:clamp(28px,5vw,72px);align-items:start}
 .product-art{min-height:460px;aspect-ratio:1/1.08;display:grid;place-items:center;overflow:hidden;background:#E8E2D8}
+.product-art{position:relative}
 .main-photo{width:100%;height:100%;object-fit:cover;display:block}
+.image-note{position:absolute;top:12px;left:12px;padding:6px 10px;background:#F5F1E8;color:#263B30;font-size:11px;font-weight:700}
 .photo-placeholder{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;background:linear-gradient(180deg,#C0C9B7,#d9d6cc);color:#263B30;text-align:center}
 .placeholder-brand{font-size:11px;font-weight:800;letter-spacing:3px}
 .placeholder-name{font-family:"Cormorant Garamond",Georgia,serif;font-size:34px;line-height:1.1}

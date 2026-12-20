@@ -1,6 +1,7 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
+import { srcsetCatalogo } from '../services/imagenesCatalogo'
 
 const props = defineProps({
   producto: { type: Object, required: true },
@@ -14,11 +15,14 @@ const categoria = computed(() => {
   const gen = props.producto.genero ? ` · ${props.producto.genero}` : (props.producto.publicoObjetivo ? ` · ${props.producto.publicoObjetivo}` : '')
   return cat + gen
 })
-const imagen = computed(() => {
+const imagenPrincipal = computed(() => {
   const imgs = props.producto.imagenes || []
-  const principal = imgs.find((i) => i.esPrincipal) || imgs[0]
-  return principal?.urlImagen || null
+  return imgs.find((i) => i.esPrincipal) || imgs[0] || null
 })
+const imagen = computed(() => imagenPrincipal.value?.urlImagen || null)
+const esIlustrativa = computed(() => /^imagen ilustrativa/i.test(imagenPrincipal.value?.textoAlternativo || ''))
+const imagenFallida = ref(false)
+watch(imagen, () => { imagenFallida.value = false })
 const precio = computed(() => {
   if (props.producto.price != null) return props.producto.price
   if (props.producto.precio != null) return props.producto.precio
@@ -40,12 +44,12 @@ const link = computed(() => esDemo.value ? { name: 'producto-demo', params: { id
 <template>
   <article class="product-card">
     <RouterLink class="product-visual" :to="link" :aria-label="`Ver detalle de ${nombre}`">
-      <img v-if="imagen" :src="imagen" :alt="nombre" loading="lazy" class="product-photo">
+      <img v-if="imagen && !imagenFallida" :src="imagen" :srcset="srcsetCatalogo(imagen)" sizes="(max-width: 760px) 50vw, (max-width: 980px) 33vw, 25vw" :alt="imagenPrincipal?.textoAlternativo || nombre" loading="lazy" decoding="async" class="product-photo" @error="imagenFallida = true">
       <div v-else class="product-placeholder">
         <span class="placeholder-brand">LE-FIL</span>
         <span class="placeholder-name">{{ nombre }}</span>
       </div>
-      <span v-if="esDemo" class="demo-badge">Referencia</span>
+      <span v-if="esDemo || esIlustrativa" class="demo-badge">{{ esDemo ? 'Referencia' : 'Imagen ilustrativa' }}</span>
     </RouterLink>
     <div class="product-meta">
       <p>{{ categoria }}</p>
