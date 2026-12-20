@@ -31,9 +31,8 @@ onMounted(async () => {
       </div>
       <div class="hero-art">
         <div class="hero-photo">
-          <div class="hero-photo-overlay">
-            <span class="art-label">COLECCIÓN LE-FIL · HOMBRE &amp; MUJER</span>
-          </div>
+          <img src="/images/portada/coleccion-editorial.jpg" alt="Modelo con conjunto negro de capucha y detalles rojos en un estudio" fetchpriority="high" decoding="async">
+          <span class="art-label">COLECCIÓN LE-FIL · HOMBRE &amp; MUJER</span>
         </div>
       </div>
     </section>
@@ -77,11 +76,10 @@ onMounted(async () => {
 .button-primary{min-height:50px;display:inline-flex;align-items:center;gap:14px;margin-top:14px;padding:0 22px;background:#263B30;color:#F5F1E8;font-size:13px;font-weight:700;text-decoration:none}
 .button-primary:hover{background:#252525}
 .hero-art{min-height:420px}
-.hero-photo{width:100%;height:100%;min-height:420px;background:
-  linear-gradient(180deg, rgba(37,37,37,.05), rgba(37,37,37,.28)),
-  linear-gradient(135deg, #78866B 0%, #C0C9B7 45%, #8a7a66 100%);
-  display:flex;align-items:flex-end;padding:24px}
-.art-label{padding:9px 12px;background:rgba(37,37,37,.78);color:#F5F1E8;font-size:10px;letter-spacing:1.5px}
+.hero-photo{position:relative;isolation:isolate;overflow:hidden;width:100%;height:100%;min-height:420px;background:#b4ab99;display:flex;align-items:flex-end;padding:24px}
+.hero-photo::before{content:"";position:absolute;inset:-24px;z-index:-1;background:url('/images/portada/coleccion-editorial.jpg') center / cover;filter:blur(22px);opacity:.7}
+.hero-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center}
+.art-label{position:relative;padding:9px 12px;background:rgba(37,37,37,.78);color:#F5F1E8;font-size:10px;letter-spacing:1.5px}
 .services{padding:42px clamp(20px,6vw,86px);background:#263B30;color:#F5F1E8}
 .services .eyebrow{color:#C0C9B7}
 .services h2,.collection h2,.brand-story h2{margin:8px 0 24px;font-size:clamp(34px,4vw,52px);line-height:1.04}
@@ -103,4 +101,5 @@ onMounted(async () => {
 .brand-story>p{max-width:54ch;margin:0;color:#42483d;font-size:14px;line-height:1.8}
 @media(max-width:980px){.product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.brand-story{grid-template-columns:1fr 1.3fr}.brand-story>a{grid-column:1/-1}}
 @media(max-width:760px){.hero{grid-template-columns:1fr;min-height:0;margin:16px 4%}.hero-copy{padding:32px}.hero-art,.hero-photo{min-height:320px}.service-list{grid-template-columns:1fr}.service,.service+.service{min-height:0;padding:18px 30px 18px 0;border-right:0;border-bottom:1px solid rgba(245,241,232,.25);padding-left:0}.service:last-child{border-bottom:0}.collection{padding:46px 5%}.product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:25px 12px}.brand-story{grid-template-columns:1fr;gap:12px;padding:34px 6%}}
+@media(max-width:760px){.hero-art{min-height:0}.hero-photo{height:auto;min-height:0;aspect-ratio:3 / 4;padding:14px}.art-label{font-size:9px;letter-spacing:1px}}
 </style>

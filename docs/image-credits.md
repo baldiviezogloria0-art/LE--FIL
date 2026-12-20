@@ -1,5 +1,7 @@
 # Imágenes del catálogo LE-FIL
 
+La portada utiliza `frontend/public/images/portada/coleccion-editorial.jpg`, imagen editorial proporcionada por el equipo para ilustrar el conjunto negro con detalles rojos. Se convirtió a JPEG optimizado para su presentación web.
+
 ## Archivos preparados
 
 Las imágenes de `frontend/public/images/catalogo/` provienen de `Fotos LFL.zip`. Sus nombres originales indican generación con Gemini. Se optimizaron a JPEG de 800 píxeles de ancho con calidad 82. Son ilustraciones para pruebas y referencias. Algunas muestran marcas visibles en el archivo original. Sustituirlas por fotos autorizadas de las prendas antes de publicar una tienda real.

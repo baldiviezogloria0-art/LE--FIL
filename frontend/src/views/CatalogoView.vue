@@ -3,7 +3,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import ProductoCard from '../components/ProductoCard.vue'
 import { listarCategorias, listarProductos } from '../services/catalogo'
-import { coleccionDemo } from '../data/coleccionDemo'
+import { referenciasConImagen } from '../data/coleccionDemo'
 
 const route = useRoute()
 const productos = ref([])
@@ -90,7 +90,7 @@ watch([query,categoriaSeleccionada,generoSeleccionado,tallaSeleccionada,colorSel
 
 const demoFiltrados = computed(() => {
   const q = query.value.trim().toLocaleLowerCase('es')
-  return coleccionDemo.filter(p => {
+  return referenciasConImagen.filter(p => {
     const matchCat = categoriaSeleccionada.value === 'Todas' || p.categoria === categoriaSeleccionada.value
     const matchGen = generoSeleccionado.value === 'Todos' || p.genero === generoSeleccionado.value
     const matchTalla = tallaSeleccionada.value === 'Todas' || p.tallas.includes(tallaSeleccionada.value)

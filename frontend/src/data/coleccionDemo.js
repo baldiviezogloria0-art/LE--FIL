@@ -51,3 +51,6 @@ export const coleccionDemo = modelosDemo.map((modelo) => ({
     ? [{ urlImagen: imagenesReferencia[modelo.id], textoAlternativo: `Imagen ilustrativa de ${modelo.nombre}`, esPrincipal: true }]
     : [],
 }))
+
+// Solo se muestran en el catálogo las referencias que tienen imagen asignada.
+export const referenciasConImagen = coleccionDemo.filter((modelo) => modelo.imagenes.length > 0)
