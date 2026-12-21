@@ -3,6 +3,10 @@ const conMiniatura = new Set([
   'buzo-negro-ilustrativo', 'chompa-gris-ilustrativa', 'conjunto-azul-blanco',
   'conjunto-negro-blanco', 'conjunto-negro-dorado', 'conjunto-negro-rojo',
   'pantalon-negro', 'pijama-cuadros', 'pijama-estrellas', 'polera-vino', 'short-gris',
+  'chompa-polo-midnight', 'polo-tejido-ivory', 'jogger-urban-gris', 'short-navy-sport',
+  'jogger-street-black', 'short-olive-comfort', 'polera-dual-sand', 'cargo-linen',
+  'jogger-navy-line', 'jogger-contrast', 'short-graphite', 'cargo-olive',
+  'chaqueta-heritage', 'short-colorblock', 'pantalon-tailored-sand', 'polera-sport-bordeaux',
 ])
 
 export function srcsetCatalogo(url) {

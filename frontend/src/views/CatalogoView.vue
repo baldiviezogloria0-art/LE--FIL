@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router'
 import ProductoCard from '../components/ProductoCard.vue'
 import { listarCategorias, listarProductos } from '../services/catalogo'
 import { referenciasConImagen } from '../data/coleccionDemo'
+import { filtrarProductos, paginarProductos } from '../services/filtrosCatalogo'
 
 const route = useRoute()
 const productos = ref([])
@@ -47,45 +48,15 @@ const coloresFiltro = computed(() => {
   return ['Todos', ...[...s]]
 })
 
-function precioDe(p) {
-  const vals = (p.variantes || []).map(v => Number(v.precio)).filter(n => !Number.isNaN(n))
-  return vals.length ? Math.min(...vals) : null
-}
-
-const filtrados = computed(() => {
-  const q = query.value.trim().toLocaleLowerCase('es')
-  let list = productos.value.filter((p) => {
-    const nombreCat = p.categoria || ''
-    const matchCat = categoriaSeleccionada.value === 'Todas' || nombreCat === categoriaSeleccionada.value
-    const gen = (p.publicoObjetivo || '').toUpperCase()
-    const matchGen = generoSeleccionado.value === 'Todos' ||
-      (generoSeleccionado.value === 'Masculino' && gen === 'MASCULINO') ||
-      (generoSeleccionado.value === 'Femenino' && gen === 'FEMENINO') ||
-      (generoSeleccionado.value === 'Unisex' && gen === 'UNISEX')
-    const vars = p.variantes || []
-    const matchTalla = tallaSeleccionada.value === 'Todas' || vars.some(v => v.talla === tallaSeleccionada.value)
-    const matchColor = colorSeleccionado.value === 'Todos' || vars.some(v => v.color === colorSeleccionado.value)
-    const pr = precioDe(p)
-    const min = precioMin.value === '' ? null : Number(precioMin.value)
-    const max = precioMax.value === '' ? null : Number(precioMax.value)
-    const matchPrecio = (min === null || (pr !== null && pr >= min)) && (max === null || (pr !== null && pr <= max))
-    const texto = `${p.nombre || ''} ${nombreCat} ${vars.map(v=>v.color).join(' ')} ${p.publicoObjetivo||''}`.toLocaleLowerCase('es')
-    return matchCat && matchGen && matchTalla && matchColor && matchPrecio && (!q || texto.includes(q))
-  })
-  list = [...list].sort((a,b) => {
-    if (orden.value === 'precio-asc') return (precioDe(a) ?? 1e9) - (precioDe(b) ?? 1e9)
-    if (orden.value === 'precio-desc') return (precioDe(b) ?? -1) - (precioDe(a) ?? -1)
-    return (a.nombre||'').localeCompare(b.nombre||'', 'es')
-  })
-  return list
-})
-
-const totalPaginas = computed(() => Math.max(1, Math.ceil(filtrados.value.length / porPagina)))
-const paginaActual = computed(() => Math.min(pagina.value, totalPaginas.value))
-const paginados = computed(() => {
-  const start = (paginaActual.value - 1) * porPagina
-  return filtrados.value.slice(start, start + porPagina)
-})
+const filtrados = computed(() => filtrarProductos(productos.value, {
+  query: query.value, categoria: categoriaSeleccionada.value, genero: generoSeleccionado.value,
+  talla: tallaSeleccionada.value, color: colorSeleccionado.value,
+  precioMin: precioMin.value, precioMax: precioMax.value, orden: orden.value,
+}))
+const paginacion = computed(() => paginarProductos(filtrados.value, pagina.value, porPagina))
+const totalPaginas = computed(() => paginacion.value.totalPaginas)
+const paginaActual = computed(() => paginacion.value.paginaActual)
+const paginados = computed(() => paginacion.value.productos)
 watch([query,categoriaSeleccionada,generoSeleccionado,tallaSeleccionada,colorSeleccionado,orden,precioMin,precioMax], () => { pagina.value = 1 })
 
 const demoFiltrados = computed(() => {
