@@ -1,4 +1,3 @@
-
 # LE-FIL
 
 ## Descripción del proyecto
@@ -205,7 +204,7 @@ Las estructuras existentes permiten gestionar:
 
 Adicionalmente, el backend incorpora un script incremental para gestionar la revocación de sesiones mediante la tabla `sesion_revocada`.
 
-El número definitivo de tablas deberá verificarse considerando los scripts incrementales aplicados.
+El esquema versionado contiene 34 tablas en total (33 base y 1 incremental), 2 vistas y 14 tipos enumerados. La instancia compartida debe mantenerse alineada con estos scripts.
 
 Durante la entrega actual no se incorporarán nuevas tablas sin la aprobación del equipo.
 
@@ -272,7 +271,7 @@ Las rutas protegidas requieren autenticación mediante JWT y los permisos corres
 - Git.
 - Node.js y npm.
 - .NET SDK compatible con el proyecto.
-- PostgreSQL.
+- Acceso a PostgreSQL en Supabase compartido (no requiere instalación local).
 
 ### 1. Clonar el repositorio
 
@@ -283,7 +282,7 @@ cd LE--FIL
 
 ### 2. Configurar la base de datos
 
-Crear una base de datos PostgreSQL de desarrollo y ejecutar los scripts correspondientes ubicados en:
+Para el entorno compartido, seguir la [guía de conexión a Supabase](docs/guia_conexion_supabase.md). No volver a ejecutar el esquema ni los datos iniciales en la base compartida. Solo para una base independiente de desarrollo, consultar:
 
 ```text
 database/scripts/
@@ -300,28 +299,29 @@ No almacenar contraseñas ni claves privadas en el repositorio.
 
 ### 4. Ejecutar el backend
 
-```bash
+```powershell
 cd backend/LEFil.Api
 dotnet restore
 dotnet build
-dotnet run
+$env:ASPNETCORE_ENVIRONMENT = "Development"
+dotnet run --no-launch-profile --urls "http://localhost:5000"
 ```
 
 Consultar Swagger en la dirección indicada por la terminal.
 
 ### 5. Ejecutar el frontend
 
-Una vez integrada la estructura de Vue.js al repositorio, instalar las dependencias y ejecutar el servidor de desarrollo.
+En una segunda terminal, desde la raíz del repositorio:
 
 ```bash
 cd frontend
-npm install
+npm ci
 npm run dev
 ```
 
 Utilizar la dirección proporcionada por el servidor de desarrollo.
 
-Los comandos deberán validarse con el archivo package.json definitivo del frontend.
+Mantener las dos terminales activas. Abrir `http://localhost:5000/api/health` y comprobar que `baseDatos` sea `disponible`. Si no lo es, revisar la cadena de conexión local sin publicar secretos.
 
 ## Organización del equipo
 
@@ -372,7 +372,7 @@ style: actualizar estilos visuales
 
 ## Estado actual del proyecto
 
-**Integrado en entorno local con Supabase compartido (pendiente de pruebas manuales finales con usuario real).**
+**Entrega académica integrada en `main` mediante el PR #42 (`9dbf53a`), con Supabase compartido y evidencias de aceptación final por completar.**
 
 | Componente | Estado |
 |---|---|
@@ -390,13 +390,20 @@ style: actualizar estilos visuales
 | Base de datos | 33 tablas base + 1 tabla incremental (`sesion_revocada`) + 2 vistas SQL en Supabase |
 | Confección y arreglos | Interfaces informativas y demostrativas con validación y resumen (sin persistencia) |
 | Integración frontend y backend | Implementada mediante API REST y proxy/CORS |
-| Pruebas automatizadas | 33 pruebas backend + 19 pruebas frontend ejecutadas correctamente |
+| Pruebas automatizadas | 48/48 backend reportadas con arnés offline; 41/41 frontend verificadas en la revisión de registro |
 | Pruebas integrales con Supabase | Conectividad verificada (`/api/health` y catálogo); flujos con datos de prueba pendientes de evidencia visual |
 | Documentación técnica | Actualizada (incluye manuales, matriz de pruebas y checklist final) |
 
+## Documentación de entrega
+
+- [Índice de documentación](docs/README.md)
+- [Informe de revisión final](docs/informe_revision_final.md)
+- [Manual de usuario](docs/manual_usuario.md) y [manual de administrador](docs/manual_administrador.md)
+- [Matriz de pruebas finales](docs/matriz_pruebas_finales.md) y [checklist](docs/checklist_entrega_final.md)
+
 ## Próximas actividades
 
-- Revisar el PR de la rama `fix/integracion-final-lefil` antes de fusionar en `main`.
+- PR #42 integrado en `main`; repetir pruebas automatizadas en una instalación limpia y documentar resultados.
 - Ejecutar en Supabase compartido la verificación de permisos del rol `CLIENTE` (no debe tener permisos administrativos).
 - Realizar y registrar capturas de pantalla de la presentación final con datos ficticios.
 - Configurar `VITE_WHATSAPP_NUMBER` cuando el negocio defina su número oficial.
