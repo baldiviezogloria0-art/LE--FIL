@@ -1,4 +1,3 @@
-
 # Criterios de aceptación del sistema LE-FIL
 
 ## 1. Información general
@@ -250,7 +249,7 @@ entonces el backend impide el acceso.
 Resultado esperado: rechazo de la solicitud sin
 exponer información privada.
 
-Estado inicial: pendiente de implementación y prueba.
+Estado de cierre: endpoints por propietario implementados y pruebas de código reportadas; verificar con dos clientes ficticios en Supabase.
 
 ### CP-07 – Registro de venta
 
@@ -305,15 +304,13 @@ Resultado esperado: no se generan solicitudes ficticias.
 | CP-03 | Ángel / Julieth | Pendiente | Por adjuntar |
 | CP-04 | Julieth | Pendiente | Por adjuntar |
 | CP-05 | Neysa | Pendiente | Por adjuntar |
-| CP-06 | Ángel / Neysa | Bloqueado | Pendiente de endpoints |
+| CP-06 | Ángel / Neysa | Implementado; E2E pendiente | PF-10 en matriz de pruebas finales |
 | CP-07 | Neysa / Ryan | Pendiente | Por adjuntar |
 | CP-08 | Neysa / Ryan | Pendiente | Por adjuntar |
 | CP-09 | Neysa / Ryan | Pendiente | Por adjuntar |
 | CP-10 | Ángel / Gloria | Pendiente | Por adjuntar |
 
-Los estados corresponden a la planificación inicial
-de esta matriz y deberán actualizarse con evidencia
-de las pruebas realizadas.
+Los demás estados conservan la planificación inicial de la aceptación manual. Consultar la [matriz de pruebas finales](matriz_pruebas_finales.md) para evidencias automatizadas; no equivalen a aprobación E2E.
 
 ## 9. Definición de terminado (Definition of Done)
 
@@ -373,3 +370,4 @@ La aceptación del sistema requerirá verificar:
 | Versión | Fecha | Responsable | Descripción |
 |---|---|---|---|
 | 1.0 | 15/12/2026 | Gloria | Elaboración inicial de criterios de aceptación. |
+| 1.1 | 20/12/2026 | Coordinación | CP-06 implementado, evidencias de aceptación pendientes. |

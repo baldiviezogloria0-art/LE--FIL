@@ -37,3 +37,7 @@
 | PF-31 | Compilación | Backend `dotnet build` y `dotnet test` en el entorno de revisión | Automatizada | **Aprobado (arnés)** | 48/48 pruebas con arnés offline: NuGet no accesible. Repetir con `dotnet test` en máquina con acceso a NuGet. |
 | PF-32 | Compilación | Frontend `npm test` (36/36) y `npm run build` | Automatizada | **Aprobado** | Vite compila sin errores tras los cambios del panel. |
 | PF-33 | Panel ventas | Registrar venta multi-producto y convertir reserva desde el navegador | E2E manual | **Pendiente** | Requiere datos ficticios en un entorno autorizado. |
+| PF-34 | Registro/API | Mensajes de errores, sesión y petición anónima | Automatizada frontend | **Aprobado** | 41/41 pruebas totales (5 nuevas); 17 componentes Vue compilados individualmente. Ver [corrección de registro](correccion_registro.md). |
+| PF-35 | Catálogo | Traducción EF Core de cálculo de stock comprometido | Revisión de código | **Corregido en main** | PR #42, commit `9dbf53a`: consulta de stock usa conjunto de detalles comprometidos y fecha UTC fuera de la expresión. Repetir GET con Supabase y adjuntar respuesta. |
+
+**Corte:** 20/12/2026. Los resultados PF-01 a PF-33 corresponden a la revisión histórica; PF-31 se realizó con arnés offline y el backend posterior al registro requiere una nueva ejecución con NuGet. La coordinadora reportó el funcionamiento final; no se adjuntaron evidencias E2E de todos los módulos. No declarar aprobados los casos pendientes sin evidencia.

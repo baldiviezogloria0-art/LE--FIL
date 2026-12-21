@@ -1,4 +1,3 @@
-
 # Documentación técnica del sistema LE-FIL
 
 ## 1. Información general
@@ -10,8 +9,8 @@
 | Área | Análisis y coordinación |
 | Tarea | LF-05 |
 | Issue | #7 |
-| Fecha | 15/12/2026 |
-| Versión | 1.0 |
+| Fecha | 20/12/2026 |
+| Versión | 1.1 |
 | Estado | En desarrollo |
 
 ## 2. Introducción
@@ -161,8 +160,7 @@ dos vistas SQL:
 El backend incorpora adicionalmente un script
 incremental para la revocación de sesiones.
 
-El número definitivo de tablas deberá comprobarse
-en la base de datos de desarrollo.
+El esquema versionado comprende 34 tablas (33 base y una incremental), 2 vistas y 14 enums.
 
 ### 7.1. Grupos de entidades
 
@@ -266,8 +264,7 @@ de usuarios, roles y permisos de PostgreSQL.
 - Protección de información privada.
 - Restricción del acceso a recursos de otros clientes.
 
-El acceso específico a reservas de clientes
-requiere implementación y verificación adicional.
+Las rutas de reservas propias están implementadas; el backend toma la identidad del JWT y restringe el acceso por propietario. La validación manual integral sigue pendiente de evidencia.
 
 ### 9.4. Credenciales
 
@@ -283,7 +280,7 @@ No se deben publicar credenciales reales en GitHub.
 
 - Git.
 - .NET SDK 10.
-- PostgreSQL.
+- Acceso a Supabase (PostgreSQL compartido).
 - Node.js compatible con package.json.
 - npm.
 
@@ -296,21 +293,16 @@ cd LE--FIL
 
 ### 10.3. Configurar PostgreSQL
 
-Crear una base de datos de desarrollo.
-
-Ejecutar los scripts del esquema, datos iniciales
-y actualizaciones incrementales correspondientes.
-
-Consultar la documentación de base de datos antes
-de aplicar los scripts.
+Consultar la [guía de Supabase](guia_conexion_supabase.md). En la instancia compartida no ejecutar de nuevo los scripts de creación ni datos iniciales. Para una instancia independiente, aplicar los scripts originales e incrementales en orden.
 
 ### 10.4. Ejecutar el backend
 
-```bash
+```powershell
 cd backend/LEFil.Api
 dotnet restore
 dotnet build
-dotnet run
+$env:ASPNETCORE_ENVIRONMENT = "Development"
+dotnet run --no-launch-profile --urls "http://localhost:5000"
 ```
 
 Configurar previamente la conexión PostgreSQL
@@ -325,7 +317,7 @@ Desde la raíz del repositorio:
 
 ```bash
 cd frontend
-npm install
+npm ci
 npm run dev
 ```
 
@@ -367,11 +359,7 @@ Deberán comprobar la comunicación entre:
 - Autenticación y rutas protegidas.
 - Reservas, ventas, pagos e inventario.
 
-El PR #39 reportó 25 pruebas superadas, pero
-no incluyó pruebas contra PostgreSQL real.
-
-Los resultados deben verificarse nuevamente
-sobre la versión integrada del sistema.
+Tras el PR #42 se reportaron 48/48 pruebas backend con arnés offline y 36/36 frontend; la revisión posterior del registro verificó 41/41 frontend. No equivalen a una validación E2E en Supabase. Consultar [matriz de pruebas](matriz_pruebas_finales.md).
 
 ## 12. Gestión de versiones
 
@@ -387,14 +375,10 @@ antes de integrarse a la rama principal.
 
 ## 13. Limitaciones y pendientes
 
-- Verificar la integración completa del frontend.
-- Habilitar reservas específicas para clientes.
-- Validar la protección de recursos por propietario.
-- Confirmar la distribución de pantallas administrativas.
-- Configurar un entorno compartido de pruebas.
-- Ejecutar pruebas integrales con PostgreSQL.
-- Validar el alcance demostrativo de confección y arreglos.
-- Confirmar el esquema definitivo de la base de datos.
+- Adjuntar evidencias E2E del catálogo, registro, reservas, ventas, pagos, inventario y reportes.
+- Confirmar permisos del rol CLIENTE con Ryan y repetir las pruebas .NET con NuGet.
+- Confección y arreglos se mantienen informativos, sin persistencia; WhatsApp es opcional.
+- No existe un proceso programado de barrido de reservas; el vencimiento se evalúa en operaciones y mediante `POST /api/reservas/vencer`.
 
 ## 14. Documentos relacionados
 
@@ -414,3 +398,4 @@ antes de integrarse a la rama principal.
 | Versión | Fecha | Responsable | Descripción |
 |---|---|---|---|
 | 1.0 | 15/12/2026 | Gloria | Documentación técnica inicial. |
+| 1.1 | 20/12/2026 | Coordinación | Estado de integración, ejecución local, seguridad y pruebas. |

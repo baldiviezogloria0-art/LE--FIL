@@ -119,3 +119,8 @@ Al auditar el repositorio `LE--FIL` antes de aplicar cambios se verificó:
 7. **Dependencia `Microsoft.OpenApi`:** el proyecto usa `Microsoft.OpenApi` 2.7.5 explícitamente, por lo que la compilación actual no muestra la advertencia `NU1903` reportada en documentación histórica.
 8. **Vencimiento de reservas:** el barrido se ejecuta al operar sobre reservas, ventas, ajustes y reportes, y mediante `POST /api/reservas/vencer`. No hay un proceso programado; una reserva vencida sin operaciones posteriores conserva el estado `PENDIENTE` o `CONFIRMADA` en la base de datos, aunque ya no compromete stock.
 9. **Verificación visual:** el formulario de ventas y la conversión de reservas compilan y tienen pruebas de lógica, pero no se probaron en navegador con datos reales.
+
+
+## Actualización de cierre – 20/12/2026
+
+La integración funcional se incorporó a `main` mediante el [PR #42](https://github.com/baldiviezogloria0-art/LE--FIL/pull/42), commit `9dbf53a`. Los resultados históricos se conservan y se distinguen de la aceptación manual pendiente de evidencias. Véase [matriz de pruebas finales](matriz_pruebas_finales.md).

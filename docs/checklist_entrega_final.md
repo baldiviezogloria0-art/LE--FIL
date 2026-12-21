@@ -32,14 +32,14 @@
 
 ## Pruebas y documentación
 - [x] Backend compilado y probado: 48/48 pruebas xUnit (en el entorno de revisión mediante arnés offline; ver nota en el informe).
-- [x] `npm test` (36/36) y `npm run build` superados.
+- [x] `npm test` (36/36) y `npm run build` superados en revisión inicial; revisión posterior de registro: 41/41, sin build Vite completo nuevo.
 - [x] Conectividad de solo lectura con Supabase verificada (`/api/health` y catálogo).
 - [x] Enlaces de `docs/flujos_procesos.md` corregidos hacia `diagrmas/*.png`.
 - [x] Documentación actualizada (`README.md`, requisitos, casos de uso, criterios, técnica, seguimiento, guía Supabase y vistas Vue).
 - [x] Documentos finales creados (`informe_revision_final.md`, `manual_usuario.md`, `manual_administrador.md`, `matriz_pruebas_finales.md`, `checklist_entrega_final.md`).
 
-## Pendientes antes de fusionar en `main` / presentar
-- [ ] Revisar y aprobar el Pull Request de `fix/integracion-final-lefil` → `main`.
+## Integración y pendientes para la presentación
+- [x] PR #42 de `fix/integracion-final-lefil` integrado en `main` (`9dbf53a`).
 - [ ] Confirmar/revocar `ventas.crear` del rol `CLIENTE` en `rol_permiso` de Supabase (con autorización del equipo).
 - [ ] Ejecutar pruebas manuales E2E en navegador con datos ficticios y tomar capturas de pantalla para la presentación.
 - [ ] Definir si se configurará `VITE_WHATSAPP_NUMBER` oficial.
