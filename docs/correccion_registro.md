@@ -1,6 +1,6 @@
 # Corrección del registro de usuarios LE-FIL
 
-Esta copia conserva los cambios de Antigravity que venían en LE--FIL-.zip. No modifica el esquema, los datos ni las credenciales de Supabase. No se cambió la rama remota.
+Registro histórico de la corrección aplicada a la copia de revisión. Los cambios se encuentran incorporados en main mediante PR #42 (`9dbf53a`). No modifican el esquema de Supabase.
 
 ## Archivos modificados en esta corrección
 
@@ -13,7 +13,7 @@ Esta copia conserva los cambios de Antigravity que venían en LE--FIL-.zip. No m
 - backend/LEFil.Api.Tests/AuthAndReservasClienteTests.cs
 - docs/correccion_registro.md (este documento)
 
-Antes de copiar, guarda una copia de tus cambios locales. Si ya tienes el proyecto abierto en VS Code, copia estos archivos a sus rutas correspondientes; no borres .git, no borres tus archivos .env ni tus User Secrets, y no reemplaces trabajo más reciente sin revisarlo.
+Si ya tienes un clon de Git, actualiza `main` con `git pull --ff-only origin main` después de verificar `git status`; no copies los archivos de un ZIP sobre el repositorio.
 
 ## Probar en Windows
 
@@ -22,7 +22,8 @@ Desde la raíz del repositorio, abrir dos terminales de PowerShell.
 Terminal 1:
     cd backend/LEFil.Api
     dotnet build
-    dotnet run --launch-profile LEFil.Api
+    $env:ASPNETCORE_ENVIRONMENT = "Development"
+    dotnet run --no-launch-profile --urls "http://localhost:5000"
 
 Terminal 2:
     cd frontend
