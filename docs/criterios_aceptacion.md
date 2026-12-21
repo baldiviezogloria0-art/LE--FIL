@@ -104,12 +104,9 @@ Casos de uso: CU-10 al CU-12.
 
 Observación:
 
-Los criterios CA-31 y CA-32 requieren endpoints
-específicos para clientes. Su aprobación dependerá
-de la implementación y verificación correspondiente.
+Los criterios CA-31 y CA-32 ya cuentan con endpoints específicos para clientes (`/api/clientes/mis-reservas`) y pruebas unitarias automatizadas que verifican propiedad y stock libre. Su verificación integral en Supabase con usuarios de prueba queda registrada en [matriz_pruebas_finales.md](matriz_pruebas_finales.md).
 
-No se deberán asignar permisos generales de ventas
-a los clientes para habilitar estas funcionalidades.
+No se asignan permisos generales de ventas a los clientes para habilitar estas funcionalidades; adicionalmente, el filtro `RequierePermisoAttribute` bloquea el rol `CLIENTE` en rutas operativas y administrativas.
 
 ### 4.5. Ventas y pagos
 

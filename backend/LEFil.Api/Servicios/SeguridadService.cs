@@ -87,6 +87,47 @@ public class SeguridadService
         return nombre ?? "";
     }
 
+    public async Task<List<string>> ObtenerPermisosPorRolAsync(long idRol, CancellationToken cancellationToken)
+    {
+        var rol = await _db.Roles.AsNoTracking().SingleOrDefaultAsync(x => x.IdRol == idRol, cancellationToken);
+        if (rol == null || rol.Estado != EstadoRegistro.ACTIVO)
+        {
+            return [];
+        }
+
+        if (rol.Nombre == "ADMINISTRADOR")
+        {
+            return await _db.Permisos.AsNoTracking()
+                .Where(p => p.Estado == EstadoRegistro.ACTIVO)
+                .OrderBy(p => p.Codigo)
+                .Select(p => p.Codigo)
+                .ToListAsync(cancellationToken);
+        }
+
+        if (rol.Nombre == "CLIENTE")
+        {
+            return ["catalogo.ver"];
+        }
+
+        return await (from rp in _db.RolesPermisos.AsNoTracking()
+                      join p in _db.Permisos.AsNoTracking() on rp.IdPermiso equals p.IdPermiso
+                      where rp.IdRol == idRol && p.Estado == EstadoRegistro.ACTIVO
+                      orderby p.Codigo
+                      select p.Codigo).Distinct().ToListAsync(cancellationToken);
+    }
+
+    public async Task<bool> EsRolPersonalAutorizadoAsync(long idUsuario, CancellationToken cancellationToken)
+    {
+        var usuario = await ObtenerUsuarioActivoAsync(idUsuario, cancellationToken);
+        if (usuario == null)
+        {
+            return false;
+        }
+
+        var rol = await _db.Roles.AsNoTracking().SingleOrDefaultAsync(x => x.IdRol == usuario.IdRol, cancellationToken);
+        return rol != null && rol.Estado == EstadoRegistro.ACTIVO && rol.Nombre != "CLIENTE";
+    }
+
     public string GenerarToken(Usuario usuario, string rol)
     {
         var jti = Guid.NewGuid().ToString();

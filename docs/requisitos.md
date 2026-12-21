@@ -119,11 +119,9 @@ con los registros existentes en PostgreSQL.
 | RF-19 | Permitir al cliente consultar únicamente sus propias reservas. | Alta |
 | RF-20 | Permitir convertir una reserva en una venta. | Media |
 
-Los requisitos RF-18 y RF-19 se encuentran pendientes
-de implementación en el backend.
+Los requisitos RF-18 y RF-19 están implementados en el backend (`MisReservasController`, rutas `/api/clientes/mis-reservas`) y conectados al frontend (detalle de producto, carrito y sección *Mis reservas* en el perfil).
 
-El cliente deberá identificarse mediante su sesión
-autenticada, sin recibir permisos generales de ventas.
+El cliente se identifica mediante el JWT validado, sin recibir permisos generales de ventas ni acceso a reservas ajenas.
 
 ### 7.5. Ventas y pagos
 

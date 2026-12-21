@@ -110,6 +110,40 @@ export function vaciarCarrito() {
   return resultadoGuardado()
 }
 
+export function sincronizarItemConCatalogo(varianteActualizada) {
+  if (!varianteActualizada || varianteActualizada.idVariante == null) return { ok: false, reason: 'no-encontrado' }
+  const item = state.items.find((i) => String(i.idVariante) === String(varianteActualizada.idVariante))
+  if (!item) return { ok: false, reason: 'no-encontrado' }
+  if (Number.isFinite(Number(varianteActualizada.precio)) && Number(varianteActualizada.precio) >= 0) {
+    item.precio = Number(varianteActualizada.precio)
+  }
+  const stock = varianteActualizada.stock == null ? null : Math.max(0, Math.floor(Number(varianteActualizada.stock)))
+  item.stock = stock
+  if (stock === 0) {
+    item.sinStock = true
+  } else {
+    delete item.sinStock
+    if (stock !== null && item.cantidad > stock) item.cantidad = stock
+  }
+  return resultadoGuardado()
+}
+
+export function construirDetallesReserva(items = state.items) {
+  const agrupado = new Map()
+  for (const item of items) {
+    if (!item || item.idVariante == null) continue
+    const key = String(item.idVariante)
+    const cantidad = Math.max(1, Math.floor(Number(item.cantidad) || 0))
+    const actual = agrupado.get(key)
+    if (actual) {
+      actual.cantidad += cantidad
+    } else {
+      agrupado.set(key, { idVariante: Number(item.idVariante), cantidad })
+    }
+  }
+  return [...agrupado.values()]
+}
+
 export function cantidadEnCarrito() {
   return state.items.reduce((a, i) => a + i.cantidad, 0)
 }

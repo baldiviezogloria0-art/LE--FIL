@@ -1,8 +1,10 @@
 using System.Text;
+using System.Text.Json.Serialization;
 using LEFil.Api.Data;
 using LEFil.Api.Models;
 using LEFil.Api.Servicios;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -12,13 +14,27 @@ using Npgsql.NameTranslation;
 var builder = WebApplication.CreateBuilder(args);
 var connection = builder.Configuration.GetConnectionString("LeFil");
 var jwtKey = builder.Configuration["Jwt:Key"];
+var jwtIssuer = builder.Configuration["Jwt:Issuer"];
+var jwtAudience = builder.Configuration["Jwt:Audience"];
 // Keep the enum name translator stable across DbContext option builds so EF Core
 // can reuse its internal service provider instead of creating one per context.
 var enumNameTranslator = new NpgsqlNullNameTranslator();
 
-if (string.IsNullOrWhiteSpace(connection) || string.IsNullOrWhiteSpace(jwtKey))
+if (string.IsNullOrWhiteSpace(connection) || connection.Contains("CAMBIAR_", StringComparison.OrdinalIgnoreCase))
 {
-    throw new InvalidOperationException("Falta configurar la conexión de PostgreSQL o la clave JWT.");
+    throw new InvalidOperationException("Falta configurar una cadena de conexión válida para PostgreSQL en variables de entorno o .NET User Secrets.");
+}
+
+if (string.IsNullOrWhiteSpace(jwtKey)
+    || jwtKey.Contains("CAMBIAR_", StringComparison.OrdinalIgnoreCase)
+    || Encoding.UTF8.GetByteCount(jwtKey) < 32)
+{
+    throw new InvalidOperationException("Falta configurar una clave JWT segura de al menos 32 bytes (no se permiten valores de ejemplo).");
+}
+
+if (string.IsNullOrWhiteSpace(jwtIssuer) || string.IsNullOrWhiteSpace(jwtAudience))
+{
+    throw new InvalidOperationException("Falta configurar Jwt:Issuer o Jwt:Audience.");
 }
 
 builder.Services.AddDbContext<LeFilDbContext>(options => options.UseNpgsql(connection, postgres => postgres
@@ -41,7 +57,8 @@ builder.Services.AddScoped<IPasswordHasher<Usuario>, PasswordHasher<Usuario>>();
 builder.Services.AddScoped<SeguridadService>();
 builder.Services.AddScoped<ICategoriaService, CategoriaService>();
 builder.Services.AddScoped<IProductoService, ProductoService>();
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
@@ -104,12 +121,20 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
+app.UseRouting();
 app.UseCors("Frontend");
 app.UseAuthentication();
 
 // Revisa que el token no esté revocado y que el usuario siga activo.
 app.Use(async (context, next) =>
 {
+    // Registro y login no dependen de un JWT anterior, aunque el navegador lo envíe.
+    if (context.GetEndpoint()?.Metadata.GetMetadata<IAllowAnonymous>() != null)
+    {
+        await next();
+        return;
+    }
+
     if (context.User?.Identity?.IsAuthenticated == true)
     {
         var seguridadService = context.RequestServices.GetRequiredService<SeguridadService>();

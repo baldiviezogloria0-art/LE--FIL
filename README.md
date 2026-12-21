@@ -140,15 +140,11 @@ LE--FIL/
 
 ### Reservas
 
-- Registro de reservas de prendas.
-- Consulta de reservas.
-- Validación de existencias disponibles.
-- Actualización de estados.
-- Conversión de reservas en ventas.
-
-Actualmente, los endpoints de reservas están orientados a usuarios con permisos de ventas.
-
-El acceso específico para que los clientes puedan registrar y consultar sus propias reservas se encuentra pendiente de implementación.
+- Registro de reservas de prendas (operativo y para clientes autenticados).
+- Consulta de reservas propias del cliente (`GET /api/clientes/mis-reservas` y `GET /api/clientes/mis-reservas/{id}`).
+- Creación y cancelación de reservas propias del cliente (`POST /api/clientes/mis-reservas` y `PUT /api/clientes/mis-reservas/{id}/cancelar`), obteniendo la identidad desde el JWT validado.
+- Validación de existencias disponibles considerando reservas activas (`PENDIENTE` y `CONFIRMADA`).
+- Actualización de estados por personal autorizado y conversión de reservas en ventas.
 
 ### Ventas y pagos
 
@@ -234,21 +230,31 @@ Estas direcciones estarán disponibles cuando el backend se encuentre ejecutánd
 
 | Método | Ruta | Funcionalidad |
 |---|---|---|
+| GET | `/api/health` | Estado de la API y conexión a PostgreSQL |
 | POST | `/api/auth/registro` | Registro de clientes |
 | POST | `/api/auth/login` | Inicio de sesión |
-| POST | `/api/auth/logout` | Cierre de sesión |
-| GET | `/api/catalogo/productos` | Consultar catálogo |
-| GET | `/api/catalogo/productos/{id}` | Consultar producto |
+| GET | `/api/auth/sesion` | Información, rol y permisos de la sesión actual |
+| POST | `/api/auth/logout` | Cierre de sesión y revocación del token |
+| GET | `/api/catalogo/productos` | Consultar catálogo público |
+| GET | `/api/catalogo/productos/{id}` | Consultar producto y variantes |
+| GET | `/api/catalogo/categorias` | Consultar categorías activas |
+| GET | `/api/catalogo/ciudades` | Consultar ciudades para direcciones |
 | GET | `/api/clientes/mi-perfil` | Consultar perfil |
 | PUT | `/api/clientes/mi-perfil` | Actualizar perfil |
-| GET | `/api/clientes/mis-direcciones` | Consultar direcciones |
-| GET | `/api/reservas` | Consultar reservas |
-| POST | `/api/reservas` | Registrar reserva |
-| PUT | `/api/reservas/{id}` | Actualizar reserva |
+| GET/POST/PUT/DELETE | `/api/clientes/mis-direcciones` | Administrar direcciones propias |
+| GET | `/api/clientes/mis-reservas` | Consultar reservas propias del cliente |
+| GET | `/api/clientes/mis-reservas/{id}` | Consultar detalle de reserva propia |
+| POST | `/api/clientes/mis-reservas` | Crear reserva propia del cliente |
+| PUT | `/api/clientes/mis-reservas/{id}/cancelar` | Cancelar reserva propia |
+| GET | `/api/reservas` | Consultar reservas (personal autorizado) |
+| POST | `/api/reservas` | Registrar reserva (personal autorizado) |
+| PUT | `/api/reservas/{id}` | Actualizar reserva (personal autorizado) |
 | GET | `/api/ventas` | Consultar ventas |
 | POST | `/api/ventas` | Registrar venta |
-| GET | `/api/pagos/{id}` | Consultar pago |
+| GET/PUT | `/api/pagos/{id}` | Consultar y actualizar pago |
 | GET | `/api/inventarios` | Consultar inventario |
+| POST | `/api/inventarios/ajustes` | Registrar ajuste de inventario |
+| GET | `/api/reportes/resumen` | Resumen operativo del panel |
 | GET | `/api/reportes/ventas` | Consultar reporte de ventas |
 
 Las rutas protegidas requieren autenticación mediante JWT y los permisos correspondientes.
@@ -366,37 +372,34 @@ style: actualizar estilos visuales
 
 ## Estado actual del proyecto
 
-**En desarrollo.**
+**Integrado en entorno local con Supabase compartido (pendiente de pruebas manuales finales con usuario real).**
 
 | Componente | Estado |
 |---|---|
-| Análisis de requisitos | En desarrollo |
-| Diseño de interfaces | En desarrollo |
-| Estructura Vue.js | Desarrollada localmente, pendiente de integración |
-| Autenticación backend | Implementada, pendiente de validación integral |
-| Usuarios y clientes | Backend implementado |
-| Productos y catálogo | Backend implementado |
-| Reservas operativas | Backend implementado |
-| Reservas para clientes | Pendiente |
-| Ventas y pagos | Backend implementado |
-| Inventario | Backend implementado |
-| Reportes operativos | Backend implementado |
-| Base de datos | Modelo y scripts desarrollados |
-| Confección y arreglos | Alcance demostrativo propuesto |
-| Integración frontend y backend | Pendiente |
-| Pruebas integrales con PostgreSQL | Pendiente |
-| Documentación técnica | En desarrollo |
+| Análisis de requisitos | Documentado y actualizado |
+| Diseño de interfaces | Integrado en Vue.js |
+| Estructura Vue.js + Vue Router | Integrada y compilada (`npm run build` OK) |
+| Autenticación backend | Implementada con JWT, hash, revocación y validación de clave segura |
+| Usuarios y clientes | Backend y panel administrativo implementados |
+| Productos y catálogo | Backend, catálogo público, filtros y panel administrativo implementados |
+| Reservas operativas | Backend y panel administrativo implementados |
+| Reservas para clientes | Implementadas (`/api/clientes/mis-reservas`, botón Reservar y sección Mis reservas) |
+| Ventas y pagos | Backend y panel administrativo implementados (sin pagos en línea simulados) |
+| Inventario | Backend y panel administrativo implementados (protege stock negativo y reservas activas) |
+| Reportes operativos | Backend y panel administrativo implementados (incluye resumen operativo) |
+| Base de datos | 33 tablas base + 1 tabla incremental (`sesion_revocada`) + 2 vistas SQL en Supabase |
+| Confección y arreglos | Interfaces informativas y demostrativas con validación y resumen (sin persistencia) |
+| Integración frontend y backend | Implementada mediante API REST y proxy/CORS |
+| Pruebas automatizadas | 33 pruebas backend + 19 pruebas frontend ejecutadas correctamente |
+| Pruebas integrales con Supabase | Conectividad verificada (`/api/health` y catálogo); flujos con datos de prueba pendientes de evidencia visual |
+| Documentación técnica | Actualizada (incluye manuales, matriz de pruebas y checklist final) |
 
 ## Próximas actividades
 
-- Integrar la estructura inicial de Vue.js.
-- Implementar los formularios de registro e inicio de sesión.
-- Configurar un entorno compartido de pruebas.
-- Integrar frontend, backend y PostgreSQL.
-- Implementar el acceso de clientes a sus propias reservas.
-- Validar las funcionalidades mediante pruebas integrales.
-- Completar la documentación técnica y funcional.
-- Revisar los criterios de aceptación de cada módulo.
+- Revisar el PR de la rama `fix/integracion-final-lefil` antes de fusionar en `main`.
+- Ejecutar en Supabase compartido la verificación de permisos del rol `CLIENTE` (no debe tener permisos administrativos).
+- Realizar y registrar capturas de pantalla de la presentación final con datos ficticios.
+- Configurar `VITE_WHATSAPP_NUMBER` cuando el negocio defina su número oficial.
 
 ---
 

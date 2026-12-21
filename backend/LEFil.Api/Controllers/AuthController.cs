@@ -6,6 +6,8 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging.Abstractions;
+using Npgsql;
 
 namespace LEFil.Api.Controllers;
 
@@ -16,14 +18,17 @@ public class AuthController : ControllerBase
     private readonly LeFilDbContext _db;
     private readonly IPasswordHasher<Usuario> _passwordHasher;
     private readonly SeguridadService _seguridadService;
+    private readonly ILogger<AuthController> _logger;
 
-    public AuthController(LeFilDbContext db, IPasswordHasher<Usuario> passwordHasher, SeguridadService seguridadService)
+    public AuthController(LeFilDbContext db, IPasswordHasher<Usuario> passwordHasher, SeguridadService seguridadService, ILogger<AuthController>? logger = null)
     {
         _db = db;
         _passwordHasher = passwordHasher;
         _seguridadService = seguridadService;
+        _logger = logger ?? NullLogger<AuthController>.Instance;
     }
 
+    [AllowAnonymous]
     [HttpPost("registro")]
     public async Task<IActionResult> Register(RegistroRequest request, CancellationToken cancellationToken)
     {
@@ -43,9 +48,10 @@ public class AuthController : ControllerBase
         }
 
         var rolCliente = await _db.Roles.SingleOrDefaultAsync(x => x.Nombre == "CLIENTE", cancellationToken);
-        if (rolCliente == null)
+        if (rolCliente == null || rolCliente.Estado != EstadoRegistro.ACTIVO)
         {
-            return Problem("Falta agregar el rol CLIENTE con el script de datos iniciales.", statusCode: 500);
+            _logger.LogError("Registro no disponible: el rol CLIENTE no existe o no está activo.");
+            return StatusCode(503, new { mensaje = "El registro no está disponible temporalmente. Contacta al administrador." });
         }
 
         await using var transaction = await _db.Database.BeginTransactionAsync(cancellationToken);
@@ -63,22 +69,76 @@ public class AuthController : ControllerBase
 
         usuario.PasswordHash = _passwordHasher.HashPassword(usuario, contrasena);
         _db.Usuarios.Add(usuario);
-        await _db.SaveChangesAsync(cancellationToken);
-
-        var cliente = new Cliente
+        try
         {
-            IdUsuario = usuario.IdUsuario
-        };
-        _db.Clientes.Add(cliente);
-        await _db.SaveChangesAsync(cancellationToken);
+            await _db.SaveChangesAsync(cancellationToken);
 
-        await transaction.CommitAsync(cancellationToken);
+            var cliente = new Cliente
+            {
+                IdUsuario = usuario.IdUsuario
+            };
+            _db.Clientes.Add(cliente);
+            await _db.SaveChangesAsync(cancellationToken);
 
-        var token = _seguridadService.GenerarToken(usuario, rolCliente.Nombre);
-        var respuesta = new AuthResponse(usuario.IdUsuario, $"{usuario.Nombres} {usuario.Apellidos}", rolCliente.Nombre, token);
-        return Ok(respuesta);
+            // Generar el JWT antes de confirmar para evitar guardar una cuenta
+            // cuya sesión no se pudo emitir por un error de configuración.
+            var token = _seguridadService.GenerarToken(usuario, rolCliente.Nombre);
+            await transaction.CommitAsync(cancellationToken);
+            return Ok(new AuthResponse(usuario.IdUsuario, $"{usuario.Nombres} {usuario.Apellidos}", rolCliente.Nombre, token));
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is PostgresException pg
+                                           && pg.SqlState == PostgresErrorCodes.UniqueViolation
+                                           && string.Equals(pg.TableName, "usuario", StringComparison.OrdinalIgnoreCase)
+                                           && pg.ConstraintName?.Contains("correo", StringComparison.OrdinalIgnoreCase) == true)
+        {
+            return Conflict(new { mensaje = "Ya existe una cuenta con ese correo." });
+        }
+        catch (DbUpdateException ex)
+        {
+            var pg = ex.InnerException as PostgresException;
+            // No registrar datos personales, contraseñas, consultas ni detalles de valores.
+            _logger.LogError("Error al registrar usuario. SQLSTATE: {SqlState}; tabla: {Tabla}; restricción: {Restriccion}",
+                pg?.SqlState, pg?.TableName, pg?.ConstraintName);
+            return StatusCode(500, new { mensaje = "No se pudo guardar la cuenta. Contacta al administrador para revisar la base de datos." });
+        }
     }
 
+    [Authorize]
+    [HttpGet("sesion")]
+    public async Task<IActionResult> ObtenerSesionActual(CancellationToken cancellationToken)
+    {
+        var idUsuario = SeguridadService.ObtenerIdUsuario(User);
+        if (idUsuario == null)
+        {
+            return Unauthorized(new { mensaje = "El token no es válido." });
+        }
+
+        var usuario = await _db.Usuarios.AsNoTracking().SingleOrDefaultAsync(x => x.IdUsuario == idUsuario.Value, cancellationToken);
+        if (usuario == null || usuario.Estado != EstadoRegistro.ACTIVO)
+        {
+            return Unauthorized(new { mensaje = "La sesión ya no es válida." });
+        }
+
+        var rol = await _seguridadService.ObtenerNombreRolAsync(usuario.IdRol, cancellationToken);
+        var permisos = await _seguridadService.ObtenerPermisosPorRolAsync(usuario.IdRol, cancellationToken);
+        var tienePerfilCliente = await _db.Clientes.AsNoTracking().AnyAsync(x => x.IdUsuario == usuario.IdUsuario, cancellationToken);
+
+        return Ok(new
+        {
+            usuario.IdUsuario,
+            usuario.Nombres,
+            usuario.Apellidos,
+            nombre = $"{usuario.Nombres} {usuario.Apellidos}",
+            usuario.Correo,
+            usuario.Telefono,
+            rol,
+            esPersonal = rol != "CLIENTE" && !string.IsNullOrWhiteSpace(rol),
+            tienePerfilCliente,
+            permisos
+        });
+    }
+
+    [AllowAnonymous]
     [HttpPost("login")]
     public async Task<IActionResult> Login(LoginRequest request, CancellationToken cancellationToken)
     {

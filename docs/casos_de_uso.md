@@ -247,7 +247,7 @@ Postcondición: Catálogo actualizado.
 
 - Actor: Cliente.
 - Precondición: Estar autenticado y seleccionar una prenda disponible.
-- Estado: Pendiente de implementación específica para clientes.
+- Estado: Implementado en backend y frontend (`POST /api/clientes/mis-reservas`); pendiente de evidencia de prueba integral con datos reales.
 
 Flujo principal:
 
@@ -272,7 +272,7 @@ Postcondición: Reserva registrada y asociada al cliente.
 
 - Actor: Cliente.
 - Precondición: Tener una sesión válida.
-- Estado: Pendiente de implementación específica para clientes.
+- Estado: Implementado en backend y frontend (`GET /api/clientes/mis-reservas`, `GET /api/clientes/mis-reservas/{id}` y `PUT /api/clientes/mis-reservas/{id}/cancelar`); pendiente de evidencia visual con datos reales.
 
 Flujo principal:
 

@@ -43,7 +43,7 @@ Describir los procesos de venta de prendas, confección a medida y arreglos, ide
 
 **Soporte técnico:** `POST /api/ventas`, permiso `ventas.crear`. Backend implementado según la documentación revisada; integración y pruebas con PostgreSQL pendientes de verificación.
 
-![Flujo de venta](diagramas/flujo_venta.png)
+![Flujo de venta](diagrmas/flujo_venta.png)
 
 ## 4. Proceso DF-02 – Confección a medida
 
@@ -72,7 +72,7 @@ Describir los procesos de venta de prendas, confección a medida y arreglos, ide
 
 **Restricción actual:** no existen estructuras específicas para órdenes de confección, medidas y materiales en el modelo revisado. No se registrarán solicitudes ficticias. La interfaz actual será informativa o demostrativa, sujeta a aprobación del equipo.
 
-![Flujo de confección](diagramas/flujo_confeccion.png)
+![Flujo de confección](diagrmas/flujo_confeccion.png)
 
 ## 5. Proceso DF-03 – Arreglos y modificaciones
 
@@ -102,7 +102,7 @@ Describir los procesos de venta de prendas, confección a medida y arreglos, ide
 
 **Restricción actual:** no existe soporte específico para persistir órdenes de arreglos. La interfaz no debe comunicar un registro exitoso cuando no existe una operación real en el backend.
 
-![Flujo de arreglos](diagramas/flujo_arreglos.png)
+![Flujo de arreglos](diagrmas/flujo_arreglos.png)
 
 ## 6. Trazabilidad y alcance
 
@@ -133,3 +133,4 @@ Describir los procesos de venta de prendas, confección a medida y arreglos, ide
 | Versión | Fecha | Responsable | Cambio |
 |---|---|---|---|
 | 1.0 | 15/12/2026 | Gloria | Documentación inicial de los tres procesos |
+| 1.1 | 20/12/2026 | Integración final | Corrección de enlaces a `diagrmas/*.png` y alineación con el alcance implementado |

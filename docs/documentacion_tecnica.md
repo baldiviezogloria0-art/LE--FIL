@@ -109,12 +109,19 @@ LE--FIL/
 │   ├── scripts/
 │   └── datos_iniciales/
 ├── docs/
-│   ├── diagramas/
+│   ├── diagrmas/
 │   ├── requisitos.md
 │   ├── casos_de_uso.md
 │   ├── flujos_procesos.md
 │   ├── criterios_aceptacion.md
 │   ├── documentacion_tecnica.md
+│   ├── guia_conexion_supabase.md
+│   ├── frontend-vistas-vue.md
+│   ├── informe_revision_final.md
+│   ├── manual_usuario.md
+│   ├── manual_administrador.md
+│   ├── matriz_pruebas_finales.md
+│   ├── checklist_entrega_final.md
 │   └── seguimiento_proyecto.md
 └── README.md
 ```
@@ -201,24 +208,33 @@ Dirección local configurada:
 
 | Método | Endpoint | Función |
 |---|---|---|
+| GET | /api/health | Estado de API y BD |
 | POST | /api/auth/registro | Registro de clientes |
 | POST | /api/auth/login | Autenticación |
-| POST | /api/auth/logout | Cierre de sesión |
+| GET | /api/auth/sesion | Perfil, rol y permisos de sesión |
+| POST | /api/auth/logout | Cierre de sesión y revocación |
 | GET | /api/catalogo/productos | Catálogo público |
 | GET | /api/catalogo/productos/{id} | Detalle de producto |
+| GET | /api/catalogo/categorias | Categorías activas |
+| GET | /api/catalogo/ciudades | Ciudades para direcciones |
 | GET | /api/clientes/mi-perfil | Consultar perfil |
 | PUT | /api/clientes/mi-perfil | Actualizar perfil |
-| GET | /api/clientes/mis-direcciones | Consultar direcciones |
-| POST | /api/clientes/mis-direcciones | Registrar dirección |
-| GET | /api/reservas | Consultar reservas |
-| POST | /api/reservas | Registrar reserva |
-| PUT | /api/reservas/{id} | Actualizar reserva |
+| GET/POST/PUT/DELETE | /api/clientes/mis-direcciones | Direcciones del cliente |
+| GET | /api/clientes/mis-reservas | Reservas del cliente autenticado |
+| GET | /api/clientes/mis-reservas/{id} | Detalle de reserva propia |
+| POST | /api/clientes/mis-reservas | Crear reserva propia |
+| PUT | /api/clientes/mis-reservas/{id}/cancelar | Cancelar reserva propia |
+| GET | /api/reservas | Consultar reservas (personal) |
+| POST | /api/reservas | Registrar reserva (personal) |
+| PUT | /api/reservas/{id} | Actualizar reserva (personal) |
 | GET | /api/ventas | Consultar ventas |
 | POST | /api/ventas | Registrar venta |
 | GET | /api/pagos/{id} | Consultar pago |
 | PUT | /api/pagos/{id} | Actualizar pago |
 | GET | /api/inventarios | Consultar existencias |
+| POST | /api/inventarios/ajustes | Ajustar existencias |
 | GET | /api/inventarios/movimientos | Consultar movimientos |
+| GET | /api/reportes/resumen | Resumen operativo |
 | GET | /api/reportes/ventas | Reporte de ventas |
 | GET | /api/reportes/pagos | Reporte de pagos |
 | GET | /api/reportes/reservas | Reporte de reservas |

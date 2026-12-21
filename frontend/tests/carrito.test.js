@@ -106,3 +106,21 @@ test('filtra artículos inválidos durante la lectura del almacenamiento', async
   const modulo = await import('../src/services/carrito.js?tests=invalid-item')
   assert.deepEqual(modulo.usarCarrito().state.items.map((item) => item.idVariante), [18])
 })
+
+test('sincroniza precio y stock desde el catálogo y construye payload sin duplicados', () => {
+  carrito.agregarAlCarrito(prenda({ cantidad: 3, stock: 5 }))
+  carrito.sincronizarItemConCatalogo({ idVariante: 18, precio: 260, stock: 2 })
+  assert.equal(state.items[0].precio, 260)
+  assert.equal(state.items[0].cantidad, 2)
+  assert.equal(subtotal.value, 520)
+
+  const detalles = carrito.construirDetallesReserva([
+    { idVariante: 18, cantidad: 1 },
+    { idVariante: '18', cantidad: 2 },
+    { idVariante: 22, cantidad: 1 },
+  ])
+  assert.deepEqual(detalles, [
+    { idVariante: 18, cantidad: 3 },
+    { idVariante: 22, cantidad: 1 },
+  ])
+})
