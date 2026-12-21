@@ -1,5 +1,5 @@
 import { createMemoryHistory, createRouter, createWebHistory } from 'vue-router'
-import { getSession } from '../services/auth'
+import { getSession, isStaff } from '../services/auth'
 
 const router = createRouter({
   history: import.meta.env.SSR ? createMemoryHistory() : createWebHistory(import.meta.env.BASE_URL),
@@ -10,6 +10,7 @@ const router = createRouter({
     { path: '/productos/demo/:id', name: 'producto-demo', component: () => import('../views/DetalleDemoView.vue') },
     { path: '/carrito', name: 'carrito', component: () => import('../views/CarritoView.vue') },
     { path: '/perfil', name: 'perfil', component: () => import('../views/PerfilView.vue'), meta: { requiresAuth: true } },
+    { path: '/admin', name: 'admin', component: () => import('../views/AdminPanelView.vue'), meta: { requiresAuth: true, requiresStaff: true } },
     { path: '/inicio-sesion', name: 'inicio-sesion', component: () => import('../views/IniciarSecion.vue') },
     { path: '/registro', name: 'registro', component: () => import('../views/Registro.vue') },
     { path: '/confeccion', name: 'confeccion', component: () => import('../views/ConfeccionView.vue') },
@@ -25,6 +26,9 @@ router.beforeEach((to) => {
   const sesion = getSession()
   if (to.meta.requiresAuth && !sesion) {
     return { name: 'inicio-sesion', query: { redirect: to.fullPath } }
+  }
+  if (to.meta.requiresStaff && !isStaff(sesion)) {
+    return { name: 'perfil', query: { aviso: 'acceso-restringido' } }
   }
   if ((to.name === 'inicio-sesion' || to.name === 'registro') && sesion) {
     return { name: 'inicio' }

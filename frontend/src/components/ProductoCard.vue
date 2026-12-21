@@ -62,9 +62,8 @@ const link = computed(() => esDemo.value ? { name: 'producto-demo', params: { id
       <RouterLink class="detail-link" :to="link">Ver detalles</RouterLink>
       <RouterLink class="card-btn" :to="link" :aria-label="esDemo ? `Ver referencia de ${nombre}` : `Elegir talla y color de ${nombre}`">{{ esDemo ? 'Ver referencia' : 'Elegir opciones' }}</RouterLink>
     </div>
-    <div class="card-actions secondary">
+    <div class="card-actions secondary" v-if="!esDemo">
       <RouterLink class="card-link-btn" :to="link">Reservar</RouterLink>
-      <RouterLink class="card-link-btn" :to="link" aria-label="Favoritos">♡ Favorito</RouterLink>
     </div>
     <p v-if="esDemo" class="demo-note">Demostración: sin compra/reserva real.</p>
   </article>

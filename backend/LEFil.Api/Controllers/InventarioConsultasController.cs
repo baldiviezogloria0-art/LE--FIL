@@ -84,6 +84,32 @@ public sealed class ReportesController : ControllerBase
         this.db = db;
     }
 
+    [HttpGet("resumen")]
+    [RequierePermiso("ventas.ver")]
+    public async Task<IActionResult> Resumen(CancellationToken cancellationToken)
+    {
+        var usuariosActivos = await db.Usuarios.CountAsync(x => x.Estado == EstadoRegistro.ACTIVO, cancellationToken);
+        var clientes = await db.Clientes.CountAsync(cancellationToken);
+        var productosActivos = await db.Productos.CountAsync(x => x.Estado == EstadoRegistro.ACTIVO, cancellationToken);
+        var variantesActivas = await db.VariantesProducto.CountAsync(x => x.Estado == EstadoRegistro.ACTIVO, cancellationToken);
+        var reservasActivas = await db.Reservas.CountAsync(x => ReservaVigencia.EstadosActivos.Contains(x.Estado) && x.FechaVencimiento > DateTime.UtcNow, cancellationToken);
+        var ventas = await db.Ventas.CountAsync(cancellationToken);
+        var pagosConfirmados = await db.Pagos.Where(x => x.Estado == EstadoPago.CONFIRMADO).SumAsync(x => (decimal?)x.Monto, cancellationToken) ?? 0m;
+        var stockBajo = await db.Inventarios.CountAsync(x => x.Stock <= x.StockMinimo, cancellationToken);
+
+        return Ok(new
+        {
+            usuariosActivos,
+            clientes,
+            productosActivos,
+            variantesActivas,
+            reservasActivas,
+            ventas,
+            pagosConfirmados,
+            stockBajo
+        });
+    }
+
     [HttpGet("ventas")]
     [RequierePermiso("ventas.ver")]
     public async Task<IActionResult> Ventas([FromQuery] DateTimeOffset? desde, [FromQuery] DateTimeOffset? hasta, [FromQuery] EstadoVenta? estado, CancellationToken cancellationToken)
@@ -125,6 +151,7 @@ public sealed class ReportesController : ControllerBase
     public async Task<IActionResult> Reservas([FromQuery] DateTimeOffset? desde, [FromQuery] DateTimeOffset? hasta, [FromQuery] EstadoReserva? estado, CancellationToken cancellationToken)
     {
         if (!FechasValidas(desde, hasta)) return BadRequest(new { mensaje = "La fecha desde no puede ser posterior a la fecha hasta." });
+        await ReservaVigencia.MarcarVencidasAsync(db, DateTime.UtcNow, cancellationToken);
         var query = db.Reservas.AsNoTracking().AsQueryable();
         if (desde.HasValue) query = query.Where(x => x.FechaReserva >= desde.Value.UtcDateTime);
         if (hasta.HasValue) query = query.Where(x => x.FechaReserva <= hasta.Value.UtcDateTime);

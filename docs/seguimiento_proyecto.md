@@ -267,3 +267,4 @@ del alcance definido.
 | Versión | Fecha | Responsable | Descripción |
 |---|---|---|---|
 | 1.0 | 15/12/2026 | Gloria | Informe inicial de seguimiento. |
+| 1.1 | 20/12/2026 | Integración final | Actualización de estado técnico en `docs/informe_revision_final.md` tras integrar reservas de clientes, panel administrativo, validaciones de seguridad y pruebas automatizadas (33 backend, 19 frontend). |

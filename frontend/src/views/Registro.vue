@@ -14,8 +14,9 @@ const error = ref('')
 const cargando = ref(false)
 
 async function registrar() {
+  if (cargando.value) return
   error.value = ''
-  if (!nombre.value || !apellidos.value) {
+  if (!nombre.value.trim() || !apellidos.value.trim()) {
     error.value = 'Escribe tu nombre y apellidos.'
     return
   }
@@ -56,13 +57,14 @@ async function registrar() {
 
       <form class="auth-form" @submit.prevent="registrar">
         <div class="row">
-          <label>Nombre <input v-model.trim="nombre" autocomplete="given-name" required></label>
-          <label>Apellidos <input v-model.trim="apellidos" autocomplete="family-name" required></label>
+          <label>Nombre <input v-model.trim="nombre" autocomplete="given-name" maxlength="100" required></label>
+          <label>Apellidos <input v-model.trim="apellidos" autocomplete="family-name" maxlength="100" required></label>
         </div>
-        <label>Correo <input v-model.trim="correo" type="email" autocomplete="email" required></label>
-        <label>Teléfono (opcional) <input v-model.trim="telefono" type="tel" autocomplete="tel"></label>
-        <label>Contraseña <input v-model="clave" type="password" autocomplete="new-password" required></label>
-        <label>Confirmar contraseña <input v-model="confirmarClave" type="password" autocomplete="new-password" required></label>
+        <label>Correo <input v-model.trim="correo" type="email" autocomplete="email" maxlength="150" required></label>
+        <label>Teléfono (opcional) <input v-model.trim="telefono" type="tel" autocomplete="tel" maxlength="30"></label>
+        <label>Contraseña <input v-model="clave" type="password" autocomplete="new-password" minlength="8" required></label>
+        <p class="alt">Usa al menos 8 caracteres, una letra y un número.</p>
+        <label>Confirmar contraseña <input v-model="confirmarClave" type="password" autocomplete="new-password" minlength="8" required></label>
 
         <p v-if="error" class="msg msg-error" role="alert">{{ error }}</p>
 

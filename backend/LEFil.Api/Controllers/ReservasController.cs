@@ -28,6 +28,7 @@ public sealed class ReservasOperacionesController : ControllerBase
     public async Task<IActionResult> Listar([FromQuery] EstadoReserva? estado, [FromQuery] DateTimeOffset? desde, [FromQuery] DateTimeOffset? hasta, CancellationToken cancellationToken)
     {
         if (desde > hasta) return BadRequest(new { mensaje = "La fecha desde no puede ser posterior a la fecha hasta." });
+        await ReservaVigencia.MarcarVencidasAsync(db, DateTime.UtcNow, cancellationToken);
         var query = db.Reservas.AsNoTracking().AsQueryable();
         if (estado.HasValue) query = query.Where(x => x.Estado == estado.Value);
         if (desde.HasValue) query = query.Where(x => x.FechaReserva >= desde.Value.UtcDateTime);
@@ -57,6 +58,14 @@ public sealed class ReservasOperacionesController : ControllerBase
         return reserva is null ? NotFound() : Ok(reserva);
     }
 
+    [HttpPost("vencer")]
+    [RequierePermiso("ventas.crear")]
+    public async Task<IActionResult> MarcarVencidas(CancellationToken cancellationToken)
+    {
+        var total = await ReservaVigencia.MarcarVencidasAsync(db, DateTime.UtcNow, cancellationToken);
+        return Ok(new { reservasVencidas = total, mensaje = $"Se marcaron {total} reserva(s) como vencidas y se liberó su stock." });
+    }
+
     [HttpPost]
     [RequierePermiso("ventas.crear")]
     public async Task<IActionResult> Crear(ReservaRequest request, CancellationToken cancellationToken)
@@ -65,6 +74,7 @@ public sealed class ReservasOperacionesController : ControllerBase
         if (validacion is not null) return validacion;
 
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
+        await ReservaVigencia.MarcarVencidasAsync(db, DateTime.UtcNow, cancellationToken);
         if (EstadosQueReservanStock.Contains(request.Estado))
         {
             var disponibilidad = await ValidarDisponibilidad(request.Detalles, null, cancellationToken);
@@ -94,8 +104,13 @@ public sealed class ReservasOperacionesController : ControllerBase
         if (validacion is not null) return validacion;
 
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
+        await ReservaVigencia.MarcarVencidasAsync(db, DateTime.UtcNow, cancellationToken);
         var reserva = await db.Reservas.SingleOrDefaultAsync(x => x.IdReserva == id, cancellationToken);
         if (reserva is null) return NotFound();
+        if (reserva.Estado == EstadoReserva.CONVERTIDA_VENTA)
+            return Conflict(new { mensaje = "La reserva ya fue convertida en venta y no puede modificarse." });
+        if (reserva.Estado == EstadoReserva.VENCIDA && EstadosQueReservanStock.Contains(request.Estado))
+            return Conflict(new { mensaje = "La reserva está vencida. Cree una nueva reserva para volver a apartar stock." });
 
         if (EstadosQueReservanStock.Contains(request.Estado))
         {
@@ -123,6 +138,10 @@ public sealed class ReservasOperacionesController : ControllerBase
             return BadRequest(new { mensaje = "La fecha de vencimiento debe ser posterior a la fecha de reserva." });
         if (request.Detalles is null || request.Detalles.Count == 0 || request.Detalles.Any(x => x.Cantidad < 1))
             return BadRequest(new { mensaje = "La reserva debe incluir prendas con cantidad mayor que cero." });
+        if (request.Estado == EstadoReserva.CONVERTIDA_VENTA)
+            return BadRequest(new { mensaje = "Las reservas convertidas en venta se registran desde el módulo de ventas." });
+        if (ReservaVigencia.EstadosActivos.Contains(request.Estado) && request.FechaVencimiento <= DateTimeOffset.UtcNow)
+            return BadRequest(new { mensaje = "Una reserva activa no puede tener una fecha de vencimiento pasada." });
         if (request.Observaciones?.Length > 500)
             return BadRequest(new { mensaje = "Las observaciones no pueden superar 500 caracteres." });
         if (!await db.Clientes.AnyAsync(x => x.IdCliente == request.IdCliente, cancellationToken))
@@ -143,12 +162,9 @@ public sealed class ReservasOperacionesController : ControllerBase
         foreach (var linea in detalles)
         {
             var stock = await db.Inventarios.Where(x => x.IdVariante == linea.IdVariante).SumAsync(x => (int?)x.Stock, cancellationToken) ?? 0;
-            var reservasQuery = from detalle in db.DetallesReserva
-                               join reserva in db.Reservas on detalle.IdReserva equals reserva.IdReserva
-                               where detalle.IdVariante == linea.IdVariante && EstadosQueReservanStock.Contains(reserva.Estado)
-                               select new { detalle.IdReserva, detalle.Cantidad };
-            if (excluirReserva.HasValue) reservasQuery = reservasQuery.Where(x => x.IdReserva != excluirReserva.Value);
-            var reservado = await reservasQuery.SumAsync(x => (int?)x.Cantidad, cancellationToken) ?? 0;
+            var reservasQuery = ReservaVigencia.DetallesComprometidos(db, DateTime.UtcNow).Where(d => d.IdVariante == linea.IdVariante);
+            if (excluirReserva.HasValue) reservasQuery = reservasQuery.Where(d => d.IdReserva != excluirReserva.Value);
+            var reservado = await reservasQuery.SumAsync(d => (int?)d.Cantidad, cancellationToken) ?? 0;
             if (linea.Cantidad > stock - reservado)
                 return $"No hay existencias disponibles suficientes para la variante {linea.IdVariante}.";
         }

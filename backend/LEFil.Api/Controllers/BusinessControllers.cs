@@ -31,13 +31,14 @@ public class VentasController : ControllerBase
             return BadRequest(new { mensaje = "No se encontró el cliente." });
 
         await using var transaction = await _db.Database.BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
+        await ReservaVigencia.MarcarVencidasAsync(_db, DateTime.UtcNow, cancellationToken);
         Reserva? reservaConvertida = null;
         if (request.IdReserva.HasValue)
         {
             reservaConvertida = await _db.Reservas.SingleOrDefaultAsync(x => x.IdReserva == request.IdReserva.Value, cancellationToken);
             if (reservaConvertida is null || reservaConvertida.IdCliente != request.IdCliente
                 || reservaConvertida.Estado is not (EstadoReserva.PENDIENTE or EstadoReserva.CONFIRMADA))
-                return Conflict(new { mensaje = "La reserva no existe, no pertenece al cliente o ya no está activa." });
+                return Conflict(new { mensaje = "La reserva no existe, no pertenece al cliente, ya no está activa o venció." });
 
             var reservados = await _db.DetallesReserva.Where(x => x.IdReserva == reservaConvertida.IdReserva)
                 .GroupBy(x => x.IdVariante).Select(g => new { IdVariante = g.Key, Cantidad = g.Sum(x => x.Cantidad) }).ToListAsync(cancellationToken);
@@ -53,14 +54,10 @@ public class VentasController : ControllerBase
         {
             var variant = await _db.VariantesProducto.SingleOrDefaultAsync(x => x.IdVariante == line.IdVariante && x.Estado == EstadoRegistro.ACTIVO, cancellationToken);
             var stock = await _db.Inventarios.SingleOrDefaultAsync(x => x.IdVariante == line.IdVariante && x.IdUbicacion == request.IdUbicacion, cancellationToken);
-            var reservasQuery = from detalle in _db.DetallesReserva
-                                join reserva in _db.Reservas on detalle.IdReserva equals reserva.IdReserva
-                                where detalle.IdVariante == line.IdVariante
-                                    && (reserva.Estado == EstadoReserva.PENDIENTE || reserva.Estado == EstadoReserva.CONFIRMADA)
-                                select new { reserva.IdReserva, detalle.Cantidad };
+            var reservasQuery = ReservaVigencia.DetallesComprometidos(_db, DateTime.UtcNow).Where(d => d.IdVariante == line.IdVariante);
             if (reservaConvertida is not null)
-                reservasQuery = reservasQuery.Where(x => x.IdReserva != reservaConvertida.IdReserva);
-            var stockReservado = await reservasQuery.SumAsync(x => (int?)x.Cantidad, cancellationToken) ?? 0;
+                reservasQuery = reservasQuery.Where(d => d.IdReserva != reservaConvertida.IdReserva);
+            var stockReservado = await reservasQuery.SumAsync(d => (int?)d.Cantidad, cancellationToken) ?? 0;
             var stockTotal = await _db.Inventarios.Where(x => x.IdVariante == line.IdVariante).SumAsync(x => (int?)x.Stock, cancellationToken) ?? 0;
             if (variant is null || stock is null || stock.Stock < line.Cantidad || stockTotal - stockReservado < line.Cantidad)
                 return Conflict(new { mensaje = "No hay suficiente stock para uno de los productos." });
@@ -81,7 +78,7 @@ public class VentasController : ControllerBase
             discount = couponToApply.TipoDescuento == TipoDescuento.PORCENTAJE
                 ? subtotal * couponToApply.Valor / 100m
                 : couponToApply.Valor;
-            discount = Math.Min(discount, subtotal);
+            discount = Math.Round(Math.Min(discount, subtotal), 2, MidpointRounding.AwayFromZero);
             if (subtotal - discount <= 0) return BadRequest(new { mensaje = "El cupón debe dejar un total mayor que cero." });
         }
         var total = subtotal - discount;
@@ -156,8 +153,10 @@ public class ComprasController : ControllerBase
             return BadRequest(new { mensaje = "Agrega productos con cantidad válida y costo igual o mayor que cero." });
         if (!await _db.Proveedores.AnyAsync(x => x.IdProveedor == request.IdProveedor, cancellationToken))
             return BadRequest(new { mensaje = "No se encontró el proveedor." });
+        if (!await _db.Ubicaciones.AnyAsync(x => x.IdUbicacion == request.IdUbicacion && x.Estado == EstadoRegistro.ACTIVO, cancellationToken))
+            return BadRequest(new { mensaje = "No se encontró la ubicación activa seleccionada." });
 
-        await using var transaction = await _db.Database.BeginTransactionAsync(cancellationToken);
+        await using var transaction = await _db.Database.BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
         var purchase = new Compra { IdProveedor = request.IdProveedor, IdUsuario = userId, FechaCompra = DateTime.UtcNow, NumeroComprobante = request.NumeroComprobante, Estado = EstadoCompra.RECIBIDA };
         _db.Compras.Add(purchase);
         await _db.SaveChangesAsync(cancellationToken);

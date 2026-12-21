@@ -1,5 +1,5 @@
-import { apiFetch } from './api';
-import { normalizarProducto, normalizarProductos } from './catalogoNormalizers';
+import { apiFetch } from './api.js';
+import { normalizarProducto, normalizarProductos } from './catalogoNormalizers.js';
 
 export function listarProductos(params = {}) {
   const search = new URLSearchParams();

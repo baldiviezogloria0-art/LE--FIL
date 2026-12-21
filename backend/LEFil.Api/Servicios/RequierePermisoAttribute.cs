@@ -47,6 +47,16 @@ public class RequierePermisoAttribute : Attribute, IAsyncAuthorizationFilter
             return;
         }
 
+        var esPersonal = await seguridadService.EsRolPersonalAutorizadoAsync(idUsuario.Value, cancellationToken);
+        if (!esPersonal)
+        {
+            context.Result = new ObjectResult(new { mensaje = "No tiene permisos para realizar esta acción." })
+            {
+                StatusCode = StatusCodes.Status403Forbidden
+            };
+            return;
+        }
+
         var tienePermiso = await seguridadService.TienePermisoAsync(idUsuario.Value, _codigoPermiso, cancellationToken);
         if (!tienePermiso)
         {

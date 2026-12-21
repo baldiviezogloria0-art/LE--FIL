@@ -453,4 +453,5 @@ Pendientes de verificación:
 | Versión | Fecha | Responsable | Descripción |
 |---|---|---|---|
 | 1.0 | 16/12/2026 | Gloria | Configuración inicial de Supabase compartido |
+| 1.1 | 20/12/2026 | Integración final | Verificación de conectividad (`/api/health` y catálogo público: 7 categorías, 6 productos). No se publican credenciales. |
 ```
