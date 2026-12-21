@@ -1,4 +1,3 @@
-
 # Guía de configuración y conexión a Supabase – LE-FIL
 
 ## 1. Información general
@@ -8,7 +7,7 @@
 | Proyecto | LE-FIL |
 | Responsable de coordinación | Gloria |
 | Fecha | 16/12/2026 |
-| Versión | 1.0 |
+| Versión | 1.2 |
 | Base de datos | PostgreSQL – Supabase |
 | Entorno | Desarrollo compartido |
 
@@ -189,7 +188,8 @@ dotnet build
 ```
 
 ```powershell
-dotnet run
+$env:ASPNETCORE_ENVIRONMENT = "Development"
+dotnet run --no-launch-profile --urls "http://localhost:5000"
 ```
 
 Resultado esperado:
@@ -441,7 +441,7 @@ Pruebas reportadas por Gloria:
 Pendientes de verificación:
 
 - Cierre de sesión y revocación del token.
-- Integración de formularios Vue.js con la API.
+- Pruebas E2E de formularios Vue.js integrados con la API.
 - Pruebas de reservas y ventas.
 - Pruebas de pagos e inventario.
 - Pruebas de reportes.
@@ -453,4 +453,10 @@ Pendientes de verificación:
 | Versión | Fecha | Responsable | Descripción |
 |---|---|---|---|
 | 1.0 | 16/12/2026 | Gloria | Configuración inicial de Supabase compartido |
+| 1.1 | 20/12/2026 | Integración final | Verificación de conectividad (`/api/health` y catálogo público: 7 categorías, 6 productos). No se publican credenciales. |
 ```
+| 1.2 | 20/12/2026 | Coordinación | Arranque independiente del nombre del perfil y diagnóstico de conexión. |
+
+### Diagnóstico de conexión
+
+Abrir `http://localhost:5000/api/health`. Si `baseDatos` es `no disponible`, revisar localmente `ConnectionStrings:LeFil` (host, usuario y contraseña reales; no valores de plantilla). No imprimir ni compartir User Secrets. Reiniciar la API tras corregir. Si health está disponible pero catálogo responde 500, revisar la excepción del backend y confirmar que `main` contiene el PR #42. Mantener la terminal de la API abierta mientras se prueba Swagger o Vue.

@@ -1,4 +1,3 @@
-
 # Especificación de requisitos del sistema LE-FIL
 
 ## 1. Información general
@@ -10,9 +9,9 @@
 | Área | Análisis y coordinación |
 | Tarea | LF-01 |
 | Issue | #3 |
-| Versión | 1.0 |
-| Fecha | 15/12/2026 |
-| Estado | Pendiente de validación |
+| Versión | 1.1 |
+| Fecha | 20/12/2026 |
+| Estado | Alcance documentado; aceptación manual por evidenciar |
 
 ## 2. Introducción
 
@@ -119,11 +118,9 @@ con los registros existentes en PostgreSQL.
 | RF-19 | Permitir al cliente consultar únicamente sus propias reservas. | Alta |
 | RF-20 | Permitir convertir una reserva en una venta. | Media |
 
-Los requisitos RF-18 y RF-19 se encuentran pendientes
-de implementación en el backend.
+Los requisitos RF-18 y RF-19 están implementados en el backend (`MisReservasController`, rutas `/api/clientes/mis-reservas`) y conectados al frontend (detalle de producto, carrito y sección *Mis reservas* en el perfil).
 
-El cliente deberá identificarse mediante su sesión
-autenticada, sin recibir permisos generales de ventas.
+El cliente se identifica mediante el JWT validado, sin recibir permisos generales de ventas ni acceso a reservas ajenas.
 
 ### 7.5. Ventas y pagos
 
@@ -201,7 +198,7 @@ persistencia de datos en el backend.
 | RN-05 | Las cantidades solicitadas deberán ser mayores que cero. |
 | RN-06 | No podrán registrarse operaciones que excedan las existencias disponibles. |
 | RN-07 | La fecha de vencimiento de una reserva deberá ser posterior a su fecha de registro. |
-| RN-08 | Las reservas pendientes y confirmadas comprometen existencias. |
+| RN-08 | Las reservas pendientes y confirmadas comprometen existencias mientras no hayan vencido. |
 | RN-09 | Los precios de las reservas deberán obtenerse desde el backend. |
 | RN-10 | Cada cliente deberá acceder únicamente a sus propios datos y reservas. |
 | RN-11 | Las operaciones administrativas requerirán permisos específicos. |
@@ -246,12 +243,12 @@ de la distribución de tareas.
 
 | Código | Riesgo | Acción propuesta |
 |---|---|---|
-| R-01 | Falta de entorno compartido de pruebas. | Configurar una API y PostgreSQL de desarrollo. |
+| R-01 | Interrupción o configuración incorrecta de Supabase. | Verificar health y secretos locales. |
 | R-02 | Restricción de permisos en las reservas. | Implementar endpoints específicos para clientes. |
 | R-03 | Diferencias entre documentación y código. | Actualizar los documentos del repositorio. |
-| R-04 | Frontend pendiente de integración. | Revisar e integrar los pull requests correspondientes. |
+| R-04 | Regresiones después de integrar frontend. | Ejecutar pruebas y registrar evidencias. |
 | R-05 | Limitaciones del modelo de datos. | Delimitar el alcance de confección y arreglos. |
-| R-06 | Falta de interfaces administrativas asignadas. | Revisar y distribuir las actividades pendientes. |
+| R-06 | Validación manual del panel administrativo. | Probar ventas, permisos, inventario y reportes. |
 | R-07 | Pruebas integrales pendientes. | Ejecutar pruebas de frontend, backend y PostgreSQL. |
 
 ## 13. Documentos de referencia
@@ -278,3 +275,4 @@ los requisitos se encuentren implementados.
 | Versión | Fecha | Responsable | Descripción |
 |---|---|---|---|
 | 1.0 | 15/12/2026 | Gloria | Elaboración inicial de requisitos. |
+| 1.1 | 20/12/2026 | Coordinación | Reglas de vencimiento y riesgos actualizados tras PR #42. |

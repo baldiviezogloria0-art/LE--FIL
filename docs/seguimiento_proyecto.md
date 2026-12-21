@@ -1,4 +1,3 @@
-
 # Informe de seguimiento del proyecto LE-FIL
 
 ## 1. Información general
@@ -10,9 +9,9 @@
 | Área | Análisis y coordinación |
 | Tarea | LF-05 |
 | Issue | #7 |
-| Fecha de corte | 15/12/2026 |
+| Fecha de corte | 20/12/2026 |
 | Fecha de entrega | 18/12/2026 |
-| Versión | 1.0 |
+| Versión | 1.2 |
 
 ## 2. Objetivo
 
@@ -57,7 +56,7 @@ que la funcionalidad esté integrada y validada.
 | LF-02 | Casos de uso | #4 | Documento publicado; issue abierto |
 | LF-03 | Procesos del negocio | #5 | Documento publicado; issue abierto |
 | LF-04 | Criterios de aceptación | #6 | Documento publicado; issue abierto |
-| LF-05 | Documentación y seguimiento | #7 | En desarrollo |
+| LF-05 | Documentación y seguimiento | #7 | Documentación publicada; issue abierto |
 
 ### 5.2. Alex – Diseño
 
@@ -79,11 +78,7 @@ que la funcionalidad esté integrada y validada.
 | LF-14 | Clientes y direcciones | #16 | 16/12/2026 | Abierto |
 | LF-15 | Reservas y solicitudes | #17 | 18/12/2026 | Abierto |
 
-Se verificó la existencia de package.json
-con dependencias Vue.js y Vue Router.
-
-Corresponde revisar el código, las interfaces
-y las pruebas antes del cierre de los issues.
+Frontend Vue y rutas integrados en main mediante PR #42, incluidos registro, perfil, direcciones y reservas. Los cinco issues siguen administrativamente abiertos; validar evidencias y actualizar el tablero.
 
 ### 5.4. Julieth – Backend
 
@@ -122,8 +117,7 @@ con una instancia PostgreSQL de desarrollo.
 | LF-29 | Datos iniciales y de prueba | #31 | Cerrado |
 | LF-30 | Consultas e integridad | #32 | Cerrado |
 
-Debe confirmarse el número definitivo de tablas
-considerando los scripts incrementales.
+Esquema versionado: 33 tablas base, una incremental, 2 vistas y 14 enums.
 
 ## 6. Matriz de avances
 
@@ -148,8 +142,8 @@ de los issues al momento de la consulta.
 | DT-02 | Utilizar PostgreSQL como motor de datos. | Definida |
 | DT-03 | Mantener arquitectura monolítica en backend. | Documentada |
 | DT-04 | Evitar nuevas tablas sin aprobación. | Restricción vigente |
-| DT-05 | Implementar acceso a reservas por propietario. | Pendiente |
-| DT-06 | Limitar confección y arreglos a interfaces demostrativas. | Pendiente de validación |
+| DT-05 | Implementar acceso a reservas por propietario. | Implementado; E2E pendiente de evidencia |
+| DT-06 | Limitar confección y arreglos a interfaces demostrativas. | Implementado en el alcance acordado |
 | DT-07 | Trabajar mediante ramas y pull requests. | Definida |
 
 ## 8. Registro de riesgos
@@ -205,15 +199,10 @@ y deben confirmarse con los responsables.
 
 ## 11. Actividades prioritarias
 
-- Revisar y aprobar los entregables de análisis.
-- Verificar las primeras tareas del frontend.
-- Configurar un entorno compartido de pruebas.
-- Confirmar el acceso de clientes a sus reservas.
-- Revisar las interfaces administrativas pendientes.
-- Ejecutar pruebas con PostgreSQL.
-- Registrar evidencias de cumplimiento.
-- Actualizar el README y la documentación técnica.
-- Mantener actualizado GitHub Projects.
+- Adjuntar evidencias manuales E2E y repetir pruebas .NET con NuGet.
+- Confirmar permisos de cliente en Supabase.
+- Revisar entregables LF-02 a LF-05 y LF-11 a LF-15; actualizar sus issues y GitHub Projects tras validar.
+- Presentar las limitaciones de confección y arreglos de forma explícita.
 
 ## 12. Control de entregables de análisis
 
@@ -254,9 +243,7 @@ mediante los criterios de aceptación definidos.
 LE-FIL presenta avances en las áreas de diseño,
 backend, base de datos y documentación.
 
-La prioridad actual consiste en completar la
-integración del frontend, verificar la comunicación
-con PostgreSQL y ejecutar las pruebas de aceptación.
+La integración funcional está en `main` desde el PR #42. La prioridad es documentar las pruebas de aceptación y completar el seguimiento administrativo; el 70% refleja cierre de issues, no porcentaje técnico de implementación.
 
 La aprobación final dependerá del funcionamiento
 comprobado de las funcionalidades y del cumplimiento
@@ -267,3 +254,5 @@ del alcance definido.
 | Versión | Fecha | Responsable | Descripción |
 |---|---|---|---|
 | 1.0 | 15/12/2026 | Gloria | Informe inicial de seguimiento. |
+| 1.1 | 20/12/2026 | Integración final | Actualización de estado técnico en `docs/informe_revision_final.md` tras integrar reservas de clientes, panel administrativo, validaciones de seguridad y pruebas automatizadas (33 backend, 19 frontend). |
+| 1.2 | 20/12/2026 | Coordinación | Cierre documental posterior a PR #42. |

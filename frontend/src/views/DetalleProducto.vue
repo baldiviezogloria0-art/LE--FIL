@@ -1,14 +1,16 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { obtenerProducto } from '../services/catalogo'
 import { agregarAlCarrito } from '../services/carrito'
-import { getSession } from '../services/auth'
+import { clearSession, getSession } from '../services/auth'
+import { crearMiReserva } from '../services/reservas'
 
 const route = useRoute()
 const router = useRouter()
 const producto = ref(null)
 const cargando = ref(true)
+const reservando = ref(false)
 const error = ref('')
 const selectedColor = ref('')
 const selectedSize = ref('')
@@ -16,6 +18,8 @@ const cantidad = ref(1)
 const imagenActiva = ref(0)
 const imagenFallida = ref(false)
 const mensaje = ref('')
+const tipoMensaje = ref('info')
+const observacionesReserva = ref('')
 
 const imagenes = computed(() => producto.value?.imagenes || [])
 const imagenActual = computed(() => imagenes.value[imagenActiva.value]?.urlImagen || null)
@@ -48,6 +52,7 @@ const varianteSeleccionada = computed(() => {
 
 const precio = computed(() => varianteSeleccionada.value ? Number(varianteSeleccionada.value.precio) : null)
 const stock = computed(() => varianteSeleccionada.value ? Number(varianteSeleccionada.value.stock || 0) : null)
+const stockReservado = computed(() => varianteSeleccionada.value ? Number(varianteSeleccionada.value.stockReservado || 0) : 0)
 const sinStock = computed(() => stock.value !== null && stock.value <= 0)
 
 watch(colores, (c) => { if (c.length && !selectedColor.value) selectedColor.value = c[0].nombre })
@@ -71,17 +76,21 @@ async function cargar() {
   }
 }
 
+function mostrarMensaje(texto, tipo = 'info') {
+  mensaje.value = texto
+  tipoMensaje.value = tipo
+}
+
 function agregar() {
-  mensaje.value = ''
   if (!varianteSeleccionada.value) {
-    mensaje.value = 'Selecciona color y talla para continuar.'
+    mostrarMensaje('Selecciona color y talla para continuar.', 'error')
     return
   }
   if (sinStock.value) {
-    mensaje.value = 'La variante seleccionada no tiene stock disponible.'
+    mostrarMensaje('La variante seleccionada no tiene existencias disponibles.', 'error')
     return
   }
-  const qty = Math.max(1, Math.min(Number(cantidad.value) || 1, stock.value))
+  const qty = Math.max(1, Math.min(Math.floor(Number(cantidad.value) || 1), stock.value))
   const resultado = agregarAlCarrito({
     idVariante: varianteSeleccionada.value.idVariante,
     idProducto: producto.value.idProducto,
@@ -95,30 +104,61 @@ function agregar() {
     stock: stock.value,
   })
   if (!resultado.ok) {
-    mensaje.value = resultado.reason === 'sin-stock'
-      ? 'La variante se quedó sin stock. Actualiza la página para consultar existencias.'
-      : 'No se pudo agregar esta variante. Revisa la talla, el color y el precio.'
+    mostrarMensaje(
+      resultado.reason === 'sin-stock'
+        ? 'La variante se quedó sin existencias. Actualiza la página para consultar disponibilidad.'
+        : 'No se pudo agregar esta variante. Revisa la talla, el color y el precio.',
+      'error'
+    )
     return
   }
-  mensaje.value = resultado.persisted
-    ? 'Producto agregado al carrito.'
-    : 'Producto agregado al carrito de esta sesión. El navegador no permitió guardar los cambios.'
+  mostrarMensaje(
+    resultado.persisted
+      ? 'Producto agregado al carrito.'
+      : 'Producto agregado al carrito de esta sesión. El navegador no permitió guardar los cambios.',
+    'success'
+  )
 }
 
-function reservar() {
+async function reservar() {
   if (!getSession()) {
     router.push({ name: 'inicio-sesion', query: { redirect: route.fullPath } })
     return
   }
-  mensaje.value = 'La reserva se gestiona desde el módulo de reservas (disponible según permisos/configuración del sistema).'
-}
-
-function favorito() {
-  if (!getSession()) {
-    router.push({ name: 'inicio-sesion', query: { redirect: route.fullPath } })
+  if (!varianteSeleccionada.value) {
+    mostrarMensaje('Selecciona color y talla antes de reservar.', 'error')
     return
   }
-  mensaje.value = 'Favoritos disponible cuando el módulo esté habilitado para tu cuenta.'
+  if (sinStock.value) {
+    mostrarMensaje('La variante seleccionada no tiene existencias disponibles para reservar.', 'error')
+    return
+  }
+  const qty = Math.floor(Number(cantidad.value) || 0)
+  if (qty < 1 || qty > stock.value) {
+    mostrarMensaje(`Ingresa una cantidad válida entre 1 y ${stock.value}.`, 'error')
+    return
+  }
+
+  reservando.value = true
+  try {
+    const creada = await crearMiReserva({
+      observaciones: observacionesReserva.value.trim() || null,
+      detalles: [{ idVariante: varianteSeleccionada.value.idVariante, cantidad: qty }],
+    })
+    observacionesReserva.value = ''
+    await cargar()
+    mostrarMensaje(`Reserva #${creada.idReserva} creada en estado ${creada.estado}. Puedes consultarla en "Mis reservas".`, 'success')
+  } catch (e) {
+    if (e.status === 401) {
+      clearSession()
+      window.dispatchEvent(new Event('lefil-auth-change'))
+      router.push({ name: 'inicio-sesion', query: { redirect: route.fullPath } })
+      return
+    }
+    mostrarMensaje(e.message || 'No se pudo registrar la reserva.', 'error')
+  } finally {
+    reservando.value = false
+  }
 }
 
 onMounted(cargar)
@@ -191,22 +231,33 @@ watch(() => route.params.id, cargar)
 
         <div class="stock-box">
           <p v-if="stock === null">Selecciona color y talla para ver disponibilidad.</p>
-          <p v-else-if="stock > 0" class="in-stock">Stock disponible: {{ stock }} unidad(es)</p>
-          <p v-else class="no-stock">Sin stock para la variante seleccionada.</p>
+          <p v-else-if="stock > 0" class="in-stock">
+            Disponible para reservar: {{ stock }} unidad(es)
+            <span v-if="stockReservado > 0" class="reserved-info"> ({{ stockReservado }} apartada(s) en reservas activas)</span>
+          </p>
+          <p v-else class="no-stock">Sin existencias disponibles para la variante seleccionada.</p>
         </div>
 
         <label class="qty-label">Cantidad
           <input class="qty-input" type="number" min="1" :max="Math.max(stock || 1, 1)" v-model.number="cantidad" :disabled="!varianteSeleccionada || sinStock">
         </label>
 
-        <p v-if="mensaje" class="msg" role="status">{{ mensaje }}</p>
+        <label class="obs-label">Observaciones para reserva (opcional)
+          <input class="obs-input" type="text" maxlength="500" v-model.trim="observacionesReserva" placeholder="Ej: recogeré el sábado por la tarde" :disabled="!varianteSeleccionada || sinStock">
+        </label>
+
+        <p v-if="mensaje" class="msg" :class="`msg-${tipoMensaje}`" role="status">
+          {{ mensaje }}
+          <RouterLink v-if="tipoMensaje === 'success' && mensaje.includes('Reserva #')" :to="{ name: 'perfil', query: { tab: 'reservas' } }">Ver mis reservas</RouterLink>
+        </p>
 
         <div class="actions">
-          <button type="button" class="btn-primary" @click="agregar" :disabled="!varianteSeleccionada || sinStock">Agregar al carrito</button>
-          <button type="button" class="btn-secondary" @click="reservar">Reservar</button>
-          <button type="button" class="btn-icon" @click="favorito" aria-label="Agregar a favoritos">♡</button>
+          <button type="button" class="btn-primary" @click="agregar" :disabled="!varianteSeleccionada || sinStock || reservando">Agregar al carrito</button>
+          <button type="button" class="btn-secondary" @click="reservar" :disabled="!varianteSeleccionada || sinStock || reservando">
+            {{ reservando ? 'Reservando…' : 'Reservar ahora' }}
+          </button>
         </div>
-        <p class="sample-note">El precio y stock mostrados corresponden a la variante seleccionada (datos reales del sistema).</p>
+        <p class="sample-note">El precio y las existencias disponibles se validan nuevamente en el servidor considerando las reservas activas.</p>
       </div>
     </div>
   </section>
@@ -217,8 +268,7 @@ watch(() => route.params.id, cargar)
 .breadcrumbs{display:flex;flex-wrap:wrap;gap:9px;margin:0 0 24px;color:#62675d;font-size:12px}
 .breadcrumbs a{text-decoration:underline;text-underline-offset:3px}
 .product-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(320px,.9fr);gap:clamp(28px,5vw,72px);align-items:start}
-.product-art{min-height:460px;aspect-ratio:1/1.08;display:grid;place-items:center;overflow:hidden;background:#E8E2D8}
-.product-art{position:relative}
+.product-art{position:relative;min-height:460px;aspect-ratio:1/1.08;display:grid;place-items:center;overflow:hidden;background:#E8E2D8}
 .main-photo{width:100%;height:100%;object-fit:cover;display:block}
 .image-note{position:absolute;top:12px;left:12px;padding:6px 10px;background:#F5F1E8;color:#263B30;font-size:11px;font-weight:700}
 .photo-placeholder{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;background:linear-gradient(180deg,#C0C9B7,#d9d6cc);color:#263B30;text-align:center}
@@ -246,16 +296,21 @@ watch(() => route.params.id, cargar)
 .sizes button.out{opacity:.45;text-decoration:line-through}
 .stock-box{margin-top:18px;padding:12px 14px;border:1px solid #C0C9B7;font-size:13px;color:#52594c}
 .in-stock{color:#263B30;font-weight:600;margin:0}
+.reserved-info{font-weight:400;color:#62675d;font-size:12px}
 .no-stock{color:#7a2e2e;font-weight:600;margin:0}
-.qty-label{display:grid;gap:6px;margin-top:16px;font-size:12px;font-weight:800;max-width:140px}
-.qty-input{min-height:46px;padding:0 12px;border:1px solid #C0C9B7;background:#fff;font-size:14px}
+.qty-label,.obs-label{display:grid;gap:6px;margin-top:14px;font-size:12px;font-weight:800}
+.qty-label{max-width:140px}
+.qty-input,.obs-input{min-height:46px;padding:0 12px;border:1px solid #C0C9B7;background:#fff;font-size:14px;font-weight:400}
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
 .btn-primary{min-height:50px;padding:0 22px;border:0;background:#263B30;color:#F5F1E8;font-size:13px;font-weight:700}
 .btn-primary:hover{background:#252525}
-.btn-primary:disabled{opacity:.55;cursor:not-allowed}
+.btn-primary:disabled,.btn-secondary:disabled{opacity:.55;cursor:not-allowed}
 .btn-secondary{min-height:50px;padding:0 22px;border:1px solid #263B30;background:transparent;color:#263B30;font-size:13px;font-weight:700}
-.btn-icon{min-width:50px;min-height:50px;border:1px solid #C0C9B7;background:transparent;color:#263B30;font-size:22px}
-.msg{margin:12px 0 0;padding:10px 12px;background:#F5F1E8;border:1px solid #C0C9B7;color:#263B30;font-size:13px}
+.btn-secondary:hover:not(:disabled){background:#263B30;color:#F5F1E8}
+.msg{margin:12px 0 0;padding:10px 12px;background:#F5F1E8;border:1px solid #C0C9B7;color:#263B30;font-size:13px;line-height:1.5}
+.msg a{margin-left:8px;font-weight:700;text-decoration:underline}
+.msg-error{background:#f8ecea;border-color:#e7c9c5;color:#7a2e2e}
+.msg-success{background:#edf3ec;border-color:#9fb499;color:#263B30}
 .sample-note{margin:14px 0 0;color:#62675d;font-size:11px;line-height:1.6}
 .hint{margin:8px 0 0;color:#62675d;font-size:12px}
 .state-msg{padding:40px 16px;text-align:center;color:#52594c}

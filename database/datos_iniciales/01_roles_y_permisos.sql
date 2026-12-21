@@ -42,10 +42,13 @@ JOIN permiso p ON p.codigo IN (
 WHERE r.nombre = 'VENDEDOR'
 ON CONFLICT (id_rol, id_permiso) DO NOTHING;
 
--- CLIENTE recibe permisos de consulta y compra
+-- CLIENTE recibe unicamente permiso de consulta de catalogo.
+-- Las reservas propias del cliente usan /api/clientes/mis-reservas (identidad obtenida desde el JWT).
+-- Nota de seguridad: si una base de datos existente otorgo 'ventas.crear' al rol CLIENTE,
+-- el equipo responsable de BD debe revocarlo con autorizacion expresa.
 INSERT INTO rol_permiso (id_rol, id_permiso)
 SELECT r.id_rol, p.id_permiso
 FROM rol r
-JOIN permiso p ON p.codigo IN ('catalogo.ver', 'ventas.crear')
+JOIN permiso p ON p.codigo IN ('catalogo.ver')
 WHERE r.nombre = 'CLIENTE'
 ON CONFLICT (id_rol, id_permiso) DO NOTHING;

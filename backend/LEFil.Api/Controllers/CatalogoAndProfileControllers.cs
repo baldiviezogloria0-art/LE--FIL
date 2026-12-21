@@ -1,4 +1,4 @@
-using LEFil.Api.Data;
+﻿using LEFil.Api.Data;
 using LEFil.Api.Dtos;
 using LEFil.Api.Models;
 using LEFil.Api.Servicios;
@@ -47,6 +47,8 @@ public class CatalogoController : ControllerBase
                              join t in _db.Tallas on v.IdTalla equals t.IdTalla
                              join c in _db.Colores on v.IdColor equals c.IdColor
                              where v.IdProducto == p.IdProducto && v.Estado == EstadoRegistro.ACTIVO
+                             let stockTotal = _db.Inventarios.Where(i => i.IdVariante == v.IdVariante).Select(i => (int?)i.Stock).Sum() ?? 0
+                             let stockReservado = (from d in _db.DetallesReserva join r in _db.Reservas on d.IdReserva equals r.IdReserva where d.IdVariante == v.IdVariante && (r.Estado == EstadoReserva.PENDIENTE || r.Estado == EstadoReserva.CONFIRMADA) && r.FechaVencimiento > DateTime.UtcNow select (int?)d.Cantidad).Sum() ?? 0
                              select new
                              {
                                  v.IdVariante,
@@ -58,7 +60,9 @@ public class CatalogoController : ControllerBase
                                  ColorHex = c.CodigoHex,
                                  v.Precio,
                                  v.Procedencia,
-                                 Stock = _db.Inventarios.Where(i => i.IdVariante == v.IdVariante).Select(i => (int?)i.Stock).Sum() ?? 0
+                                 StockTotal = stockTotal,
+                                 StockReservado = stockReservado,
+                                 Stock = stockTotal - stockReservado > 0 ? stockTotal - stockReservado : 0
                              })
                     .ToList()
             }).ToListAsync(cancellationToken);
@@ -89,6 +93,8 @@ public class CatalogoController : ControllerBase
                              join t in _db.Tallas on v.IdTalla equals t.IdTalla
                              join c in _db.Colores on v.IdColor equals c.IdColor
                              where v.IdProducto == p.IdProducto && v.Estado == EstadoRegistro.ACTIVO
+                             let stockTotal = _db.Inventarios.Where(i => i.IdVariante == v.IdVariante).Select(i => (int?)i.Stock).Sum() ?? 0
+                             let stockReservado = (from d in _db.DetallesReserva join r in _db.Reservas on d.IdReserva equals r.IdReserva where d.IdVariante == v.IdVariante && (r.Estado == EstadoReserva.PENDIENTE || r.Estado == EstadoReserva.CONFIRMADA) && r.FechaVencimiento > DateTime.UtcNow select (int?)d.Cantidad).Sum() ?? 0
                              select new
                              {
                                  v.IdVariante,
@@ -100,14 +106,16 @@ public class CatalogoController : ControllerBase
                                  ColorHex = c.CodigoHex,
                                  v.Precio,
                                  v.Procedencia,
-                                 Stock = _db.Inventarios.Where(i => i.IdVariante == v.IdVariante).Select(i => (int?)i.Stock).Sum() ?? 0
+                                 StockTotal = stockTotal,
+                                 StockReservado = stockReservado,
+                                 Stock = stockTotal - stockReservado > 0 ? stockTotal - stockReservado : 0
                              })
                     .ToList()
             }).SingleOrDefaultAsync(cancellationToken);
 
         if (producto == null)
         {
-            return NotFound(new { mensaje = "No se encontró el producto." });
+            return NotFound(new { mensaje = "No se encontrÃ³ el producto." });
         }
 
         return Ok(producto);
@@ -120,7 +128,7 @@ public class CatalogoController : ControllerBase
         var categoriaExiste = await _db.Categorias.AnyAsync(x => x.IdCategoria == idCategoria, cancellationToken);
         if (!categoriaExiste)
         {
-            return NotFound(new { mensaje = "No se encontró la categoría." });
+            return NotFound(new { mensaje = "No se encontrÃ³ la categorÃ­a." });
         }
 
         return await GetProducts(idCategoria, cancellationToken);
@@ -138,6 +146,24 @@ public class CatalogoController : ControllerBase
 
         return Ok(categorias);
     }
+
+    [AllowAnonymous]
+    [HttpGet("/api/catalogo/ciudades")]
+    public async Task<IActionResult> GetCiudades(CancellationToken cancellationToken)
+    {
+        var ciudades = await (from c in _db.Ciudades.AsNoTracking()
+                              join d in _db.Departamentos.AsNoTracking() on c.IdDepartamento equals d.IdDepartamento
+                              orderby d.Nombre, c.Nombre
+                              select new
+                              {
+                                  c.IdCiudad,
+                                  c.Nombre,
+                                  c.IdDepartamento,
+                                  Departamento = d.Nombre
+                              }).ToListAsync(cancellationToken);
+
+        return Ok(ciudades);
+    }
 }
 
 [ApiController]
@@ -154,7 +180,7 @@ public class MiPerfilController : ControllerBase
         var idUsuario = SeguridadService.ObtenerIdUsuario(User);
         if (idUsuario == null)
         {
-            return Unauthorized(new { mensaje = "El token no es válido." });
+            return Unauthorized(new { mensaje = "El token no es vÃ¡lido." });
         }
 
         var perfil = await (from c in _db.Clientes.AsNoTracking()
@@ -174,7 +200,7 @@ public class MiPerfilController : ControllerBase
 
         if (perfil == null)
         {
-            return NotFound(new { mensaje = "No se encontró el perfil." });
+            return NotFound(new { mensaje = "No se encontrÃ³ el perfil." });
         }
 
         return Ok(perfil);
@@ -186,14 +212,14 @@ public class MiPerfilController : ControllerBase
         var idUsuario = SeguridadService.ObtenerIdUsuario(User);
         if (idUsuario == null)
         {
-            return Unauthorized(new { mensaje = "El token no es válido." });
+            return Unauthorized(new { mensaje = "El token no es vÃ¡lido." });
         }
 
         var usuario = await _db.Usuarios.SingleOrDefaultAsync(x => x.IdUsuario == idUsuario.Value, cancellationToken);
         var cliente = await _db.Clientes.SingleOrDefaultAsync(x => x.IdUsuario == idUsuario.Value, cancellationToken);
         if (usuario == null || cliente == null)
         {
-            return NotFound(new { mensaje = "No se encontró el perfil." });
+            return NotFound(new { mensaje = "No se encontrÃ³ el perfil." });
         }
 
         usuario.Nombres = request.Nombres.Trim();
@@ -215,3 +241,4 @@ public class MiPerfilController : ControllerBase
         return NoContent();
     }
 }
+
